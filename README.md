@@ -59,33 +59,93 @@ These are ecosystem design areas and intended capabilities; their inclusion here
 
 ## Research Domains
 
-ThinkNet's research scope spans ten broad AI domains:
+ThinkNet's research landscape is built around **10 major AI domains**, supported by **10 cross-cutting research fields**. These domains are a central part of the ThinkNet vision—not a small list of topics.
 
-1. **Text & Language AI** — language models, NLP, reasoning, retrieval, dialogue, and multilingual intelligence.
-2. **Computer Vision & Image AI** — image understanding, recognition, generation, and visual reasoning.
-3. **Video & Film AI** — video understanding, generation, editing, temporal reasoning, and production workflows.
-4. **World Models & Spatial AI** — spatial understanding, environment modeling, simulation, and world interaction.
-5. **Generative & Agentic AI** — generative systems, autonomous agents, planning, tool use, and multi-agent workflows.
-6. **3D & Animation AI** — 3D generation, reconstruction, animation, rigging, and spatial content.
-7. **Movie, VFX & Digital Production** — AI-assisted visual effects, filmmaking, compositing, and digital production.
-8. **Game AI** — NPC intelligence, character behaviour, procedural systems, game environments, and interactive experiences.
-9. **Audio & Speech AI** — speech recognition, synthesis, audio understanding, music, and voice interaction.
-10. **Real-World Problems & Applied AI** — AI applications across healthcare, education, agriculture, climate, energy, transportation, accessibility, public services, manufacturing, and other practical domains.
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Naksh7Gupta/ThinkNet/main/assets/research-domains.svg" alt="ThinkNet's ten major AI research domains, displayed as large visual cards" width="100%" />
+</p>
 
-### Additional Research Fields
+### The 10 Major Domains
 
-These cross-cutting fields connect to multiple domains rather than functioning as separate top-level domains:
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h2>01 · Text &amp; Language AI</h2>
+      <p>Language models, NLP, reasoning, retrieval, dialogue, and multilingual intelligence.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h2>02 · Computer Vision &amp; Image AI</h2>
+      <p>Image understanding, recognition, generation, and visual reasoning.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h2>03 · Video &amp; Film AI</h2>
+      <p>Video understanding, generation, editing, temporal reasoning, and production workflows.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h2>04 · World Models &amp; Spatial AI</h2>
+      <p>Spatial understanding, environment modeling, simulation, and world interaction.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h2>05 · Generative &amp; Agentic AI</h2>
+      <p>Generative systems, autonomous agents, planning, tool use, and multi-agent workflows.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h2>06 · 3D &amp; Animation AI</h2>
+      <p>3D generation, reconstruction, animation, rigging, and spatial content.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h2>07 · Movie, VFX &amp; Digital Production</h2>
+      <p>AI-assisted visual effects, filmmaking, compositing, and digital production.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h2>08 · Game AI</h2>
+      <p>NPC intelligence, character behaviour, procedural systems, game environments, and interactive experiences.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h2>09 · Audio &amp; Speech AI</h2>
+      <p>Speech recognition, synthesis, audio understanding, music, and voice interaction.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h2>10 · Real-World Problems &amp; Applied AI</h2>
+      <p>AI applications across healthcare, education, agriculture, climate, energy, transportation, accessibility, public services, manufacturing, and other practical domains.</p>
+    </td>
+  </tr>
+</table>
 
-- AI for Science.
-- AI Security & Robustness.
-- AI Hardware & Systems.
-- Cognitive & Computational Intelligence.
-- Distributed & Collaborative AI.
-- Digital Twins & Simulation AI.
-- Mathematical & Symbolic AI.
-- Autonomous Research & Experimentation.
-- Edge, IoT & Ubiquitous AI.
-- Future & Experimental AI.
+### 10 Additional Research Fields
+
+These are **cross-cutting fields** that connect to multiple major domains rather than functioning as separate top-level domains.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><h3>01 · AI for Science</h3></td>
+    <td width="50%" valign="top"><h3>02 · AI Security &amp; Robustness</h3></td>
+  </tr>
+  <tr>
+    <td valign="top"><h3>03 · AI Hardware &amp; Systems</h3></td>
+    <td valign="top"><h3>04 · Cognitive &amp; Computational Intelligence</h3></td>
+  </tr>
+  <tr>
+    <td valign="top"><h3>05 · Distributed &amp; Collaborative AI</h3></td>
+    <td valign="top"><h3>06 · Digital Twins &amp; Simulation AI</h3></td>
+  </tr>
+  <tr>
+    <td valign="top"><h3>07 · Mathematical &amp; Symbolic AI</h3></td>
+    <td valign="top"><h3>08 · Autonomous Research &amp; Experimentation</h3></td>
+  </tr>
+  <tr>
+    <td valign="top"><h3>09 · Edge, IoT &amp; Ubiquitous AI</h3></td>
+    <td valign="top"><h3>10 · Future &amp; Experimental AI</h3></td>
+  </tr>
+</table>
 
 ## Environments & Training Systems
 

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1760" viewBox="0 0 1200 1760" role="img" aria-labelledby="title desc">
+<title id="title">ThinkNet — Ten Research Domains</title>
+<desc id="desc">A visual overview of ThinkNet's ten major AI research domains, arranged as ten large cards in two columns.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a35"/><stop offset="1" stop-color="#101026"/></linearGradient>
+ <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6ee7f9"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+ <linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c2a49"/><stop offset="1" stop-color="#171d36"/></linearGradient>
+</defs>
+<rect width="1200" height="1760" rx="30" fill="url(#bg)"/>
+<text x="64" y="88" fill="#8be9fd" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="5">THINKNET • RESEARCH LANDSCAPE</text>
+<text x="64" y="158" fill="#ffffff" font-family="Arial,sans-serif" font-size="52" font-weight="700">10 Major AI Domains</text>
+<text x="64" y="202" fill="#b9c4df" font-family="Arial,sans-serif" font-size="23">A connected landscape for research, engineering and real-world innovation</text>
+<rect x="64" y="232" width="1072" height="5" rx="3" fill="url(#accent)"/>
+<g>
+ <rect x="64" y="280" width="524" height="250" rx="20" fill="url(#card)" stroke="#344466" stroke-width="2"/>
+ <rect x="88" y="304" width="66" height="42" rx="12" fill="#263e60"/>
+ <text x="121" y="333" text-anchor="middle" fill="#8be9fd" font-family="Arial,sans-serif" font-size="21" font-weight="700">01</text>
+ <rect x="88" y="368" width="70" height="4" rx="2" fill="url(#accent)"/>
+ <text x="88" y="413" fill="#ffffff" font-family="Arial,sans-serif" font-size="29" font-weight="700">Text & Language AI</text>
+ <foreignObject x="88" y="433" width="476" height="78"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#b9c4df;font-family:Arial,sans-serif;font-size:18px;line-height:1.45">LLMs • NLP • reasoning • retrieval • dialogue • multilingual intelligence</div></foreignObject>
+ </g><g>
+ <rect x="612" y="280" width="524" height="250" rx="20" fill="url(#card)" stroke="#344466" stroke-width="2"/>
+ <rect x="636" y="304" width="66" height="42" rx="12" fill="#263e60"/>
+ <text x="669" y="333" text-anchor="middle" fill="#8be9fd" font-family="Arial,sans-serif" font-size="21" font-weight="700">02</text>
+ <rect x="636" y="368" width="70" height="4" rx="2" fill="url(#accent)"/>
+ <text x="636" y="413" fill="#ffffff" font-family="Arial,sans-serif" font-size="29" font-weight="700">Computer Vision & Image AI</text>
+ <foreignObject x="636" y="433" width="476" height="78"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#b9c4df;font-family:Arial,sans-serif;font-size:18px;line-height:1.45">Visual understanding • recognition • image generation • visual reasoning</div></foreignObject>
+ </g><g>
+ <rect x="64" y="562" width="524" height="250" rx="20" fill="url(#card)" stroke="#344466" stroke-width="2"/>
+ <rect x="88" y="586" width="66" height="42" rx="12" fill="#263e60"/>
+ <text x="121" y="615" text-anchor="middle" fill="#8be9fd" font-family="Arial,sans-serif" font-size="21" font-weight="700">03</text>
+ <rect x="88" y="650" width="70" height="4" rx="2" fill="url(#accent)"/>
+ <text x="88" y="695" fill="#ffffff" font-family="Arial,sans-serif" font-size="29" font-weight="700">Video & Film AI</text>
+ <foreignObject x="88" y="715" width="476" height="78"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#b9c4df;font-family:Arial,sans-serif;font-size:18px;line-height:1.45">Video understanding • generation • editing • temporal reasoning • production</div></foreignObject>
+ </g><g>
+ <rect x="612" y="562" width="524" height="250" rx="20" fill="url(#card)" stroke="#344466" stroke-width="2"/>
+ <rect x="636" y="586" width="66" height="42" rx="12" fill="#263e60"/>
+ <text x="669" y="615" text-anchor="middle" fill="#8be9fd" font-family="Arial,sans-serif" font-size="21" font-weight="700">04</text>
+ <rect x="636" y="650" width="70" height="4" rx="2" fill="url(#accent)"/>
+ <text x="636" y="695" fill="#ffffff" font-family="Arial,sans-serif" font-size="29" font-weight="700">World Models & Spatial AI</text>
+ <foreignObject x="636" y="715" width="476" height="78"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#b9c4df;font-family:Arial,sans-serif;font-size:18px;line-height:1.45">Spatial intelligence • environment models • simulation • world interaction</div></foreignObject>
+ </g><g>
+ <rect x="64" y="844" width="524" height="250" rx="20" fill="url(#card)" stroke="#344466" stroke-width="2"/>
+ <rect x="88" y="868" width="66" height="42" rx="12" fill="#263e60"/>
+ <text x="121" y="897" text-anchor="middle" fill="#8be9fd" font-family="Arial,sans-serif" font-size="21" font-weight="700">05</text>
+ <rect x="88" y="932" width="70" height="4" rx="2" fill="url(#accent)"/>
+ <text x="88" y="977" fill="#ffffff" font-family="Arial,sans-serif" font-size="29" font-weight="700">Generative & Agentic AI</text>
+ <foreignObject x="88" y="997" width="476" height="78"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#b9c4df;font-family:Arial,sans-serif;font-size:18px;line-height:1.45">Generative systems • autonomous agents • planning • tools • multi-agent workflows</div></foreignObject>
+ </g><g>
+ <rect x="612" y="844" width="524" height="250" rx="20" fill="url(#card)" stroke="#344466" stroke-width="2"/>
+ <rect x="636" y="868" width="66" height="42" rx="12" fill="#263e60"/>
+ <text x="669" y="897" text-anchor="middle" fill="#8be9fd" font-family="Arial,sans-serif" font-size="21" font-weight="700">06</text>
+ <rect x="636" y="932" width="70" height="4" rx="2" fill="url(#accent)"/>
+ <text x="636" y="977" fill="#ffffff" font-family="Arial,sans-serif" font-size="29" font-weight="700">3D & Animation AI</text>
+ <foreignObject x="636" y="997" width="476" height="78"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#b9c4df;font-family:Arial,sans-serif;font-size:18px;line-height:1.45">3D generation • reconstruction • animation • rigging • spatial content</div></foreignObject>
+ </g><g>
+ <rect x="64" y="1126" width="524" height="250" rx="20" fill="url(#card)" stroke="#344466" stroke-width="2"/>
+ <rect x="88" y="1150" width="66" height="42" rx="12" fill="#263e60"/>
+ <text x="121" y="1179" text-anchor="middle" fill="#8be9fd" font-family="Arial,sans-serif" font-size="21" font-weight="700">07</text>
+ <rect x="88" y="1214" width="70" height="4" rx="2" fill="url(#accent)"/>
+ <text x="88" y="1259" fill="#ffffff" font-family="Arial,sans-serif" font-size="25" font-weight="700">Movie, VFX & Digital Production</text>
+ <foreignObject x="88" y="1279" width="476" height="78"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#b9c4df;font-family:Arial,sans-serif;font-size:18px;line-height:1.45">Visual effects • filmmaking • compositing • digital production workflows</div></foreignObject>
+ </g><g>
+ <rect x="612" y="1126" width="524" height="250" rx="20" fill="url(#card)" stroke="#344466" stroke-width="2"/>
+ <rect x="636" y="1150" width="66" height="42" rx="12" fill="#263e60"/>
+ <text x="669" y="1179" text-anchor="middle" fill="#8be9fd" font-family="Arial,sans-serif" font-size="21" font-weight="700">08</text>
+ <rect x="636" y="1214" width="70" height="4" rx="2" fill="url(#accent)"/>
+ <text x="636" y="1259" fill="#ffffff" font-family="Arial,sans-serif" font-size="29" font-weight="700">Game AI</text>
+ <foreignObject x="636" y="1279" width="476" height="78"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#b9c4df;font-family:Arial,sans-serif;font-size:18px;line-height:1.45">NPC intelligence • character behaviour • procedural systems • interactive worlds</div></foreignObject>
+ </g><g>
+ <rect x="64" y="1408" width="524" height="250" rx="20" fill="url(#card)" stroke="#344466" stroke-width="2"/>
+ <rect x="88" y="1432" width="66" height="42" rx="12" fill="#263e60"/>
+ <text x="121" y="1461" text-anchor="middle" fill="#8be9fd" font-family="Arial,sans-serif" font-size="21" font-weight="700">09</text>
+ <rect x="88" y="1496" width="70" height="4" rx="2" fill="url(#accent)"/>
+ <text x="88" y="1541" fill="#ffffff" font-family="Arial,sans-serif" font-size="29" font-weight="700">Audio & Speech AI</text>
+ <foreignObject x="88" y="1561" width="476" height="78"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#b9c4df;font-family:Arial,sans-serif;font-size:18px;line-height:1.45">Speech recognition • synthesis • audio understanding • music • voice interaction</div></foreignObject>
+ </g><g>
+ <rect x="612" y="1408" width="524" height="250" rx="20" fill="url(#card)" stroke="#344466" stroke-width="2"/>
+ <rect x="636" y="1432" width="66" height="42" rx="12" fill="#263e60"/>
+ <text x="669" y="1461" text-anchor="middle" fill="#8be9fd" font-family="Arial,sans-serif" font-size="21" font-weight="700">10</text>
+ <rect x="636" y="1496" width="70" height="4" rx="2" fill="url(#accent)"/>
+ <text x="636" y="1541" fill="#ffffff" font-family="Arial,sans-serif" font-size="25" font-weight="700">Real-World Problems & Applied AI</text>
+ <foreignObject x="636" y="1561" width="476" height="78"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#b9c4df;font-family:Arial,sans-serif;font-size:18px;line-height:1.45">Healthcare • education • agriculture • climate • energy • industry • public services</div></foreignObject>
+ </g>
+<text x="64" y="1722" fill="#9aa9c9" font-family="Arial,sans-serif" font-size="17">THINKNET  /  EXPLORING INTELLIGENCE. ENGINEERING THE FUTURE.</text>
+</svg>

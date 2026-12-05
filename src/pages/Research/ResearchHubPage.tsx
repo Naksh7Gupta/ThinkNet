@@ -13,6 +13,8 @@ import { getDivisionById } from '../../data/infrastructure/divisions';
 import { getFamilyBySlug } from '../../data/environments';
 import { ResearchImage } from '../../components/shared/ResearchImage';
 import { visualAssets } from '../../data/visualAssets';
+import { allResearchSeriesEpisodes, researchSeriesCatalog } from '../../data/researchSeries';
+import { useResearchWorkspaceStore } from '../../hooks/useResearchWorkspaceStore';
 
 type ResearchSection = 'overview' | 'register' | 'training' | 'evaluation' | 'roadmap';
 
@@ -28,6 +30,9 @@ export function ResearchHubPage({ section = 'overview' }: { section?: ResearchSe
   const location = useLocation();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [expandedQuestionId, setExpandedQuestionId] = useState<string | null>(null);
+  const [activeTrainingStep, setActiveTrainingStep] = useState<number>(0);
+  const [selectedEvalDim, setSelectedEvalDim] = useState<string>(benchmarkDimensions[0].name);
+  const { state } = useResearchWorkspaceStore();
 
   const categories = useMemo(() => {
     const cats = Array.from(new Set(researchQuestions.map((q) => q.category)));
@@ -56,12 +61,13 @@ export function ResearchHubPage({ section = 'overview' }: { section?: ResearchSe
               hypotheses, training mechanisms, and strict benchmarking standards.
             </p>
           </div>
-          <div className="lg:col-span-5 overflow-hidden rounded-lg border border-white/[0.08]">
+          <div className="lg:col-span-5 overflow-hidden rounded-lg border border-white/[0.08] sci-panel">
             <ResearchImage
               src={visualAssets.families['intelligence-research'].src}
               alt={visualAssets.families['intelligence-research'].alt}
               caption="ThinkNet Research Register · Experimental Verification Standards"
               aspectClass="aspect-video lg:h-full"
+              interactive
             />
           </div>
         </div>
@@ -98,12 +104,12 @@ export function ResearchHubPage({ section = 'overview' }: { section?: ResearchSe
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <Link
               to="/research/register"
-              className="group rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6 hover:border-[#3B82F6]/60"
+              className="sci-panel group rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6"
             >
               <span className="font-mono text-xs text-[#38BDF8]">
                 15 Open Research Directions
               </span>
-              <h2 className="mt-2 font-display text-xl font-bold text-white group-hover:text-[#38BDF8]">
+              <h2 className="mt-2 font-display text-xl font-bold text-white group-hover:text-[#38BDF8] transition-colors">
                 The ThinkNet Research Register
               </h2>
               <p className="mt-2 text-sm text-slate-300 leading-relaxed">
@@ -112,18 +118,18 @@ export function ResearchHubPage({ section = 'overview' }: { section?: ResearchSe
                 entries are marked as Proposed until experimentally tested.
               </p>
               <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#38BDF8]">
-                Open Research Register <ArrowRight className="h-3.5 w-3.5" />
+                Open Research Register <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1" />
               </span>
             </Link>
 
             <Link
               to="/research/training"
-              className="group rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6 hover:border-[#3B82F6]/60"
+              className="sci-panel group rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6"
             >
               <span className="font-mono text-xs text-[#38BDF8]">
                 8 Learning Mechanisms
               </span>
-              <h2 className="mt-2 font-display text-xl font-bold text-white group-hover:text-[#38BDF8]">
+              <h2 className="mt-2 font-display text-xl font-bold text-white group-hover:text-[#38BDF8] transition-colors">
                 Training &amp; Learning Systems
               </h2>
               <p className="mt-2 text-sm text-slate-300 leading-relaxed">
@@ -132,37 +138,38 @@ export function ResearchHubPage({ section = 'overview' }: { section?: ResearchSe
                 Synthetic Data, and Curriculum Learning.
               </p>
               <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#38BDF8]">
-                Inspect Training Integration <ArrowRight className="h-3.5 w-3.5" />
+                Inspect Training Integration <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1" />
               </span>
             </Link>
 
             <Link
               to="/research/evaluation"
-              className="group rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6 hover:border-[#3B82F6]/60"
+              className="sci-panel group rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6"
             >
               <span className="font-mono text-xs text-[#38BDF8]">
-                12 Evaluation Dimensions
+                {benchmarkDimensions.length} Evaluation Dimensions
               </span>
-              <h2 className="mt-2 font-display text-xl font-bold text-white group-hover:text-[#38BDF8]">
+              <h2 className="mt-2 font-display text-xl font-bold text-white group-hover:text-[#38BDF8] transition-colors">
                 Evaluation &amp; Frontier Benchmarking
               </h2>
               <p className="mt-2 text-sm text-slate-300 leading-relaxed">
-                Rigorous evaluation methodology under equivalent tools, budgets, and conditions—with
-                explicit separation between benchmark metrics and general intelligence.
+                Rigorous evaluation methodology across {benchmarkDimensions.length} dimensions
+                and {benchmarkRecordedFields.length} mandatory recorded fields—with explicit
+                separation between benchmark metrics and general intelligence.
               </p>
               <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#38BDF8]">
-                View Evaluation Standards <ArrowRight className="h-3.5 w-3.5" />
+                View Evaluation Standards <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1" />
               </span>
             </Link>
 
             <Link
               to="/research/roadmap"
-              className="group rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6 hover:border-[#3B82F6]/60"
+              className="sci-panel group rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6"
             >
               <span className="font-mono text-xs text-[#38BDF8]">
                 8 Phases · 10 Principles
               </span>
-              <h2 className="mt-2 font-display text-xl font-bold text-white group-hover:text-[#38BDF8]">
+              <h2 className="mt-2 font-display text-xl font-bold text-white group-hover:text-[#38BDF8] transition-colors">
                 Development Sequence &amp; Engineering Principles
               </h2>
               <p className="mt-2 text-sm text-slate-300 leading-relaxed">
@@ -170,8 +177,34 @@ export function ResearchHubPage({ section = 'overview' }: { section?: ResearchSe
                 Foundation and Environment Engine through Foundation Model Research.
               </p>
               <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#38BDF8]">
-                Explore Sequence &amp; Principles <ArrowRight className="h-3.5 w-3.5" />
+                Explore Sequence &amp; Principles <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1" />
               </span>
+            </Link>
+          </div>
+
+          {/* Direct Bridge to Unified Series, Episodes & Environments */}
+          <div className="rounded-lg border border-[#38BDF8]/30 bg-[#0B0E17] p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1.5 max-w-3xl">
+              <span className="font-mono text-xs uppercase tracking-wider text-[#38BDF8]">
+                {researchSeriesCatalog.length} Research Series ·{' '}
+                {allResearchSeriesEpisodes.length} Series Episodes · 6 Bound Environment Families ·{' '}
+                {state.logs.length} Recorded Notebook Logs
+              </span>
+              <h2 className="font-display text-xl font-bold text-white">
+                ThinkNet Series, Episodes &amp; Environments
+              </h2>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Explore MYTHOR, COMPANIONVERSE, ZERO2SYSTEM, SCALEFORGE, and SILICONFORGE along
+                with their bound execution environments—track lifecycle progress and record
+                persistent hypotheses, experiments, and findings.
+              </p>
+            </div>
+            <Link
+              to="/environments"
+              className="sci-btn inline-flex items-center gap-2 rounded-md bg-[#3B82F6] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#2563EB] whitespace-nowrap shrink-0"
+            >
+              <span>Open Series &amp; Environments</span>
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
@@ -216,7 +249,7 @@ export function ResearchHubPage({ section = 'overview' }: { section?: ResearchSe
                 <article
                   key={rq.id}
                   id={rq.id}
-                  className="scroll-mt-24 rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6"
+                  className="sci-panel scroll-mt-24 rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6"
                 >
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-2 max-w-4xl">
@@ -347,31 +380,81 @@ export function ResearchHubPage({ section = 'overview' }: { section?: ResearchSe
               and integration into a formal training process.
             </p>
 
-            {/* Pipeline Flow */}
-            <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-5">
-              {[
-                { step: '01', label: 'Environments', desc: 'Interactive task domain' },
-                { step: '02', label: 'Task Execution', desc: 'Tool calls & trajectories' },
-                { step: '03', label: 'Evaluation', desc: 'Verifiable check & grading' },
-                { step: '04', label: 'Validated Trajectories', desc: 'Selection & formatting' },
-                { step: '05', label: 'Model Training', desc: 'SFT / RLVR / GRPO / Distillation' },
-              ].map((node, idx) => (
-                <div key={node.step} className="flex items-stretch gap-2">
-                  <div className="flex-1 rounded border border-white/[0.08] bg-[#07090E] p-3">
-                    <span className="font-mono text-[11px] text-[#38BDF8]">{node.step}</span>
-                    <p className="mt-1 text-xs font-semibold text-white">{node.label}</p>
-                    <p className="mt-0.5 text-[11px] text-slate-400">{node.desc}</p>
-                  </div>
-                  {idx < 4 && (
-                    <div
-                      aria-hidden="true"
-                      className="hidden sm:flex items-center text-slate-600"
-                    >
-                      <ArrowRight className="h-3.5 w-3.5" />
+            {/* Interactive Pipeline Flow */}
+            <div className="space-y-3 pt-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
+                {[
+                  {
+                    step: '01',
+                    label: 'Environments',
+                    desc: 'Interactive task domain',
+                    handoff: 'Deterministic episode seed, constraints, and multimodal/multilingual context emitted into sandbox.',
+                  },
+                  {
+                    step: '02',
+                    label: 'Task Execution',
+                    desc: 'Tool calls & trajectories',
+                    handoff: 'Full multi-step reasoning trace, tool invocations, kernel benchmarks, and state mutations captured.',
+                  },
+                  {
+                    step: '03',
+                    label: 'Evaluation',
+                    desc: 'Verifiable check & grading',
+                    handoff: 'Automated test suites, theorem checkers, LIIO probes, and rubric verifiers grade trajectories.',
+                  },
+                  {
+                    step: '04',
+                    label: 'Validated Trajectories',
+                    desc: 'Selection & formatting',
+                    handoff: 'Verified experiences filtered for novelty, safety compliance, and contamination-free SFT/DPO formatting.',
+                  },
+                  {
+                    step: '05',
+                    label: 'Model Training',
+                    desc: 'SFT / RLVR / GRPO / Distillation',
+                    handoff: 'Curated training batches drive weight updates, distillation, and reproducible checkpoint evaluation.',
+                  },
+                ].map((node, idx) => {
+                  const active = idx === activeTrainingStep;
+                  return (
+                    <div key={node.step} className="flex items-stretch gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTrainingStep(idx)}
+                        className={`sci-chip flex-1 rounded border p-3 text-left ${
+                          active
+                            ? 'border-[#38BDF8] bg-[#101A2E] shadow-[0_0_20px_-8px_rgba(56,189,248,0.45)]'
+                            : 'border-white/[0.08] bg-[#07090E]'
+                        }`}
+                      >
+                        <span className="font-mono text-[11px] text-[#38BDF8]">{node.step}</span>
+                        <p className="mt-1 text-xs font-semibold text-white">{node.label}</p>
+                        <p className="mt-0.5 text-[11px] text-slate-400">{node.desc}</p>
+                      </button>
+                      {idx < 4 && (
+                        <div
+                          aria-hidden="true"
+                          className="hidden sm:flex items-center text-slate-600"
+                        >
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              ))}
+                  );
+                })}
+              </div>
+              <div className="rounded border border-white/[0.08] bg-[#07090E] px-4 py-3 text-xs text-slate-300">
+                <span className="font-mono text-[#38BDF8] mr-2">
+                  Stage {String(activeTrainingStep + 1).padStart(2, '0')} Handoff:
+                </span>
+                {[
+                  'Deterministic episode seed, constraints, and multimodal/multilingual context emitted into sandbox.',
+                  'Full multi-step reasoning trace, tool invocations, kernel benchmarks, and state mutations captured.',
+                  'Automated test suites, theorem checkers, LIIO probes, and rubric verifiers grade trajectories.',
+                  'Verified experiences filtered for novelty, safety compliance, and contamination-free SFT/DPO formatting.',
+                  'Curated training batches drive weight updates, distillation, and reproducible checkpoint evaluation.',
+                ][activeTrainingStep]}
+              </div>
             </div>
           </div>
 
@@ -384,7 +467,7 @@ export function ResearchHubPage({ section = 'overview' }: { section?: ResearchSe
               {trainingMechanisms.map((mech) => (
                 <div
                   key={mech.id}
-                  className="rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6 space-y-3"
+                  className="sci-panel rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6 space-y-3"
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-mono text-[#38BDF8]">Mechanism {mech.number}</span>
@@ -430,26 +513,35 @@ export function ResearchHubPage({ section = 'overview' }: { section?: ResearchSe
             </p>
           </div>
 
-          {/* 12 Benchmarking Dimensions */}
+          {/* 17 Benchmarking Dimensions */}
           <div>
             <h3 className="font-display text-xl font-bold text-white mb-5">
-              Twelve Comparison Dimensions
+              Seventeen Evaluation Dimensions
             </h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {benchmarkDimensions.map((dim, idx) => (
-                <div
-                  key={dim.name}
-                  className="rounded-lg border border-white/[0.08] bg-[#0B0E17] p-4 space-y-1.5"
-                >
-                  <span className="font-mono text-xs text-[#38BDF8] tabular-nums">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <h4 className="font-display text-base font-semibold text-white">
-                    {dim.name}
-                  </h4>
-                  <p className="text-xs text-slate-400 leading-relaxed">{dim.focus}</p>
-                </div>
-              ))}
+              {benchmarkDimensions.map((dim, idx) => {
+                const active = selectedEvalDim === dim.name;
+                return (
+                  <button
+                    key={dim.name}
+                    type="button"
+                    onClick={() => setSelectedEvalDim(dim.name)}
+                    className={`sci-panel rounded-lg border p-4 text-left space-y-1.5 ${
+                      active
+                        ? 'border-[#38BDF8]/70 bg-[#101A2E]'
+                        : 'border-white/[0.08] bg-[#0B0E17]'
+                    }`}
+                  >
+                    <span className="font-mono text-xs text-[#38BDF8] tabular-nums">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <h4 className="font-display text-base font-semibold text-white">
+                      {dim.name}
+                    </h4>
+                    <p className="text-xs text-slate-400 leading-relaxed">{dim.focus}</p>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -461,7 +553,7 @@ export function ResearchHubPage({ section = 'overview' }: { section?: ResearchSe
                   Evaluation Ledger Schema (Awaiting Experimental Runs)
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">
-                  Eleven mandatory fields recorded for every ThinkNet benchmark evaluation.
+                  Fifteen mandatory fields recorded for every ThinkNet experiment and benchmark evaluation.
                 </p>
               </div>
               <span className="font-mono text-xs text-slate-400">
@@ -484,21 +576,21 @@ export function ResearchHubPage({ section = 'overview' }: { section?: ResearchSe
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-white/[0.08] bg-[#0D111A] font-mono text-slate-400">
                   <tr>
-                    <th className="px-4 py-3">Model Version</th>
-                    <th className="px-4 py-3">Benchmark Version</th>
-                    <th className="px-4 py-3">Difficulty</th>
-                    <th className="px-4 py-3">Success Rate</th>
-                    <th className="px-4 py-3">Accuracy</th>
-                    <th className="px-4 py-3">Tokens / Time</th>
-                    <th className="px-4 py-3">Methodology</th>
+                    <th className="px-4 py-3">Hypothesis</th>
+                    <th className="px-4 py-3">Model / Dataset</th>
+                    <th className="px-4 py-3">Environment</th>
+                    <th className="px-4 py-3">Success / Acc</th>
+                    <th className="px-4 py-3">Tokens / Resources</th>
+                    <th className="px-4 py-3">Limitations</th>
+                    <th className="px-4 py-3">Results</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
                       No published benchmark runs are recorded yet. Experimental results will
-                      appear here once Phase 1 Evaluation Infrastructure and Phase 4 initial
-                      environments complete reproducible baseline evaluations.
+                      appear here once Phase 1 Evaluation Infrastructure and Phase 4 environments
+                      complete reproducible baseline evaluations.
                     </td>
                   </tr>
                 </tbody>
@@ -523,9 +615,20 @@ export function ResearchHubPage({ section = 'overview' }: { section?: ResearchSe
               {developmentPhases.map((p) => (
                 <div
                   key={p.phase}
-                  className="rounded-lg border border-white/[0.08] bg-[#0B0E17] p-5 space-y-3"
+                  className="sci-panel rounded-lg border border-white/[0.08] bg-[#0B0E17] p-5 space-y-3"
                 >
-                  <span className="font-mono text-xs text-[#38BDF8]">{p.phase}</span>
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="text-[#38BDF8]">{p.phase}</span>
+                    {p.status && (
+                      <span
+                        className={
+                          p.status === 'Coming Soon' ? 'text-amber-400' : 'text-slate-400'
+                        }
+                      >
+                        {p.status}
+                      </span>
+                    )}
+                  </div>
                   <h3 className="font-display text-base font-bold text-white">{p.title}</h3>
                   <ul className="space-y-1.5 text-xs text-slate-300">
                     {p.items.map((item) => (
@@ -552,7 +655,7 @@ export function ResearchHubPage({ section = 'overview' }: { section?: ResearchSe
               {engineeringPrinciples.map((pr) => (
                 <div
                   key={pr.number}
-                  className="rounded-lg border border-white/[0.08] bg-[#0B0E17] p-5 flex gap-4"
+                  className="sci-panel rounded-lg border border-white/[0.08] bg-[#0B0E17] p-5 flex gap-4"
                 >
                   <span className="font-mono text-sm font-semibold text-[#38BDF8] tabular-nums">
                     {pr.number}

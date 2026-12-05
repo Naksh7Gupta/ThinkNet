@@ -35,6 +35,7 @@ export const family2Series: EnvironmentSeries[] = [
       'ep-f2-documentation-engineering',
       'ep-f2-systems-real-world',
       'ep-f2-complex-ecosystems',
+      'ep-f2-zero-downtime-migration',
     ],
   },
   {
@@ -74,6 +75,9 @@ export const family2Series: EnvironmentSeries[] = [
       'ep-f2-data-viz-engineer',
       'ep-f2-autonomous-systems',
       'ep-f2-multimodal-scientist',
+      'ep-f2-vfx-virtual-production',
+      'ep-f2-world-model-physics-sim',
+      'ep-f2-game-npc-orchestration',
       'ep-f2-cross-env-robotics-company',
     ],
   },
@@ -1073,5 +1077,124 @@ export const family2Episodes: Episode[] = [
       'Deliver a complete researched, 3D-designed, software-controlled, simulated, debugged, and documented AI-powered robotics system.',
     relatedEpisodeIds: ['ep-f2-robotics-playground', 'ep-f2-3d-creator', 'ep-f4-build-ai-company'],
     relatedEnvironmentIds: ['series-not-just-text', 'series-real-world-engineering', 'env-deep-research'],
+  },
+  {
+    id: 'ep-f2-zero-downtime-migration',
+    slug: 'zero-downtime-schema-and-distributed-state-migration',
+    number: 'A-13',
+    name: 'Zero-Downtime Schema & Distributed State Migration',
+    familyId: 'fam-02',
+    familySlug: 'real-world-engineering',
+    seriesId: 'series-real-world-engineering',
+    seriesName: 'Real-World Engineering',
+    parentSeriesName: 'Enterprise Systems',
+    description:
+      'Executing expand-and-contract database migrations, dual-write shadow verification, idempotent backfills, and reversible traffic cutovers on live distributed services.',
+    objective:
+      'Migrate high-throughput stateful services across breaking schema and storage topologies with zero dropped writes or split-brain inconsistencies.',
+    learningObjectives: [
+      'Design backward-compatible expand-and-contract multi-phase schema transitions.',
+      'Build shadow-read parity verifiers and resumable throttled backfill workers.',
+      'Rehearse instant traffic rollback without orphan records or lock contention.',
+    ],
+    technicalCapabilities: [
+      'Expand-contract schema choreography',
+      'Dual-write parity diffing & checksum verification',
+      'Lock-free backfill throttling & rollback automation',
+    ],
+    expectedCompetencies: [
+      'Completing live stateful cutovers under concurrent read/write load with zero data loss',
+    ],
+    finalChallenge:
+      'Split a monolithic multi-tenant ledger table into sharded partitions under simulated live traffic while preserving strict serializable parity.',
+    relatedEpisodeIds: ['ep-f2-database-engineering', 'ep-f2-distributed-systems'],
+    relatedEnvironmentIds: ['series-real-world-engineering'],
+  },
+  {
+    id: 'ep-f2-vfx-virtual-production',
+    slug: 'virtual-production-vfx-compositing-and-camera-sync',
+    number: 'B-26',
+    name: 'Virtual Production, VFX Compositing & Camera Sync',
+    familyId: 'fam-02',
+    familySlug: 'real-world-engineering',
+    seriesId: 'series-not-just-text',
+    seriesName: 'Not Just Text',
+    description:
+      'Coordinating digital camera frustums, physically consistent relighting, multi-pass AOV compositing, and temporal match-moving for film and VFX pipelines.',
+    objective:
+      'Synthesize and composite digital environments that preserve lens distortion, shadow contact, depth of field, and color-space fidelity across camera cuts.',
+    learningObjectives: [
+      'Align virtual camera extrinsics, focal length, and rolling-shutter timing with physical plates.',
+      'Inspect and balance multi-layer EXR passes (diffuse, specular, Z-depth, motion vectors).',
+      'Maintain cross-shot color grading and lighting continuity across multi-scene sequences.',
+    ],
+    technicalCapabilities: [
+      'Camera tracking & frustum calibration',
+      'Multi-pass VFX compositing verification',
+      'Physically plausible relighting & matte inspection',
+    ],
+    expectedCompetencies: [
+      'Delivering artifact-free composited sequences adhering to studio ACES color pipelines',
+    ],
+    relatedEpisodeIds: ['ep-f2-3d-creator', 'ep-f2-animation-director', 'ep-mmte-06'],
+    relatedEnvironmentIds: ['series-not-just-text', 'ser-mmte-core'],
+  },
+  {
+    id: 'ep-f2-world-model-physics-sim',
+    slug: 'causal-world-modeling-and-rigid-soft-body-dynamics',
+    number: 'B-27',
+    name: 'Causal World Modeling & Rigid-Soft Body Dynamics',
+    familyId: 'fam-02',
+    familySlug: 'real-world-engineering',
+    seriesId: 'series-not-just-text',
+    seriesName: 'Not Just Text',
+    description:
+      'Predicting and verifying contact dynamics, friction, momentum transfer, deformable materials, and counterfactual physical rollouts inside deterministic simulators.',
+    objective:
+      'Develop grounded physical intuition capable of forecasting stability, fracture thresholds, and multi-object collision outcomes before actuation.',
+    learningObjectives: [
+      'Infer hidden physical properties (mass distribution, restitution, friction) from short motion trajectories.',
+      'Simulate multi-body contact constraints without unphysical interpenetration or energy drift.',
+      'Evaluate counterfactual interventions in unstable physical assemblies.',
+    ],
+    technicalCapabilities: [
+      'Rigid & soft-body dynamics forecasting',
+      'System identification from visual kinematics',
+      'Counterfactual physics verification',
+    ],
+    expectedCompetencies: [
+      'Accurately predicting collapse, stability, and collision trajectories across unseen scenes',
+    ],
+    relatedEpisodeIds: ['ep-f2-understand-physical-world', 'ep-f2-physical-world-digitally', 'ep-mmte-12'],
+    relatedEnvironmentIds: ['series-not-just-text', 'ser-mmte-core'],
+  },
+  {
+    id: 'ep-f2-game-npc-orchestration',
+    slug: 'procedural-world-synthesis-and-adaptive-game-ai',
+    number: 'B-28',
+    name: 'Procedural World Synthesis & Adaptive Game AI',
+    familyId: 'fam-02',
+    familySlug: 'real-world-engineering',
+    seriesId: 'series-not-just-text',
+    seriesName: 'Not Just Text',
+    description:
+      'Architecting constrained procedural levels, goal-conditioned tactical NPCs, navmesh verification, and real-time narrative state machines.',
+    objective:
+      'Generate playable, invariant-checked game worlds and adaptive non-player agents that balance challenge, responsiveness, and zero progression softlocks.',
+    learningObjectives: [
+      'Enforce reachability, sightline, and resource-economy invariants in procedural level generation.',
+      'Coordinate squad-level utility/behavior-tree NPC tactics under partial observability.',
+      'Verify zero progression softlocks via automated rollout playtesting agents.',
+    ],
+    technicalCapabilities: [
+      'Constraint-solved procedural level synthesis',
+      'Multi-NPC tactical behavior orchestration',
+      'Automated reachability & softlock playtesting',
+    ],
+    expectedCompetencies: [
+      'Shipping procedurally generated arenas validated by autonomous playthrough verification',
+    ],
+    relatedEpisodeIds: ['ep-f2-digital-twin', 'ep-f4-generative-simulation', 'ep-mmte-09'],
+    relatedEnvironmentIds: ['series-not-just-text', 'series-agentic-ai'],
   },
 ];

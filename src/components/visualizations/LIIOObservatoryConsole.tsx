@@ -1,16 +1,79 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 type InstrumentMode = 'layers' | 'attention' | 'tokens' | 'hidden-states';
+export type LIIOTargetProfileId = 'baseline' | 'mythor' | 'companionverse' | 'zero2system';
 
-const sampleTokens = ['ThinkNet', 'optimizes', 'GPU', 'kernels', 'for', 'verifiable', 'reasoning'];
+interface TargetProfileConfig {
+  id: LIIOTargetProfileId;
+  label: string;
+  architectureNote: string;
+  sampleTokens: string[];
+  layerBias: number;
+  mlpBoost: number;
+  baseCosineShift: number;
+}
 
-const layerProfiles = Array.from({ length: 16 }, (_, idx) => {
-  const layer = idx + 1;
-  const attn = Number((0.28 + Math.sin(idx * 0.65) * 0.16 + idx * 0.015).toFixed(2));
-  const mlp = Number((0.35 + Math.cos(idx * 0.5) * 0.14 + (idx > 8 ? 0.18 : 0.04)).toFixed(2));
-  const residualDelta = Number((attn * 0.55 + mlp * 0.45).toFixed(2));
-  return { layer, attn, mlp, residualDelta };
-});
+const TARGET_PROFILES: Record<LIIOTargetProfileId, TargetProfileConfig> = {
+  baseline: {
+    id: 'baseline',
+    label: 'Reference Transformer-7B',
+    architectureNote: 'Dense Causal Decoder · GQA-8 · Pre-RMSNorm',
+    sampleTokens: ['ThinkNet', 'optimizes', 'GPU', 'kernels', 'for', 'verifiable', 'reasoning'],
+    layerBias: 0,
+    mlpBoost: 0,
+    baseCosineShift: 0,
+  },
+  mythor: {
+    id: 'mythor',
+    label: 'MYTHOR Prototype Trace',
+    architectureNote: 'Test-Time Search Policy · High-Depth Reasoning Probe',
+    sampleTokens: ['MYTHOR', 'verifies', 'proof', 'chain', 'under', 'compute', 'budget'],
+    layerBias: 0.08,
+    mlpBoost: 0.07,
+    baseCosineShift: -6,
+  },
+  companionverse: {
+    id: 'companionverse',
+    label: 'COMPANIONVERSE Assistant Trace',
+    architectureNote: 'Intent + Tool Orchestration Checkpoint · Grounded Action',
+    sampleTokens: ['User', 'intent', 'resolved', 'across', 'workspace', 'tool', 'plan'],
+    layerBias: 0.04,
+    mlpBoost: 0.03,
+    baseCosineShift: -3,
+  },
+  zero2system: {
+    id: 'zero2system',
+    label: 'ZERO2SYSTEM From-Scratch Core',
+    architectureNote: 'Hand-Built Tokenizer + Autograd Transformer Baseline',
+    sampleTokens: ['Custom', 'BPE', 'tensor', 'matmul', 'backward', 'gradient', 'step'],
+    layerBias: -0.04,
+    mlpBoost: -0.02,
+    baseCosineShift: 4,
+  },
+};
+
+function buildLayerProfiles(cfg: TargetProfileConfig) {
+  return Array.from({ length: 16 }, (_, idx) => {
+    const layer = idx + 1;
+    const attn = Number(
+      Math.min(
+        0.95,
+        Math.max(0.12, 0.28 + Math.sin(idx * 0.65) * 0.16 + idx * 0.015 + cfg.layerBias)
+      ).toFixed(2)
+    );
+    const mlp = Number(
+      Math.min(
+        0.95,
+        Math.max(
+          0.14,
+          0.35 + Math.cos(idx * 0.5) * 0.14 + (idx > 8 ? 0.18 : 0.04) + cfg.mlpBoost
+        )
+      ).toFixed(2)
+    );
+    const residualDelta = Number((attn * 0.55 + mlp * 0.45).toFixed(2));
+    return { layer, attn, mlp, residualDelta };
+  });
+}
 
 const attentionHeadData: Record<number, number[][]> = {
   0: [
@@ -42,21 +105,40 @@ const attentionHeadData: Record<number, number[][]> = {
   ],
 };
 
-const tokenMetrics = [
-  { token: 'ThinkNet', entropy: 1.42, norm: 18.4, topProb: 0.74 },
-  { token: 'optimizes', entropy: 2.18, norm: 21.1, topProb: 0.51 },
-  { token: 'GPU', entropy: 0.94, norm: 23.6, topProb: 0.86 },
-  { token: 'kernels', entropy: 0.68, norm: 24.2, topProb: 0.91 },
-  { token: 'for', entropy: 1.15, norm: 19.7, topProb: 0.79 },
-  { token: 'verifiable', entropy: 2.41, norm: 26.8, topProb: 0.44 },
-  { token: 'reasoning', entropy: 0.88, norm: 25.3, topProb: 0.88 },
+const baseTokenStats = [
+  { entropy: 1.42, norm: 18.4, topProb: 0.74 },
+  { entropy: 2.18, norm: 21.1, topProb: 0.51 },
+  { entropy: 0.94, norm: 23.6, topProb: 0.86 },
+  { entropy: 0.68, norm: 24.2, topProb: 0.91 },
+  { entropy: 1.15, norm: 19.7, topProb: 0.79 },
+  { entropy: 2.41, norm: 26.8, topProb: 0.44 },
+  { entropy: 0.88, norm: 25.3, topProb: 0.88 },
 ];
 
-export function LIIOObservatoryConsole() {
+export function LIIOObservatoryConsole({
+  initialProfile = 'baseline',
+}: {
+  initialProfile?: LIIOTargetProfileId;
+}) {
+  const [profileId, setProfileId] = useState<LIIOTargetProfileId>(initialProfile);
   const [mode, setMode] = useState<InstrumentMode>('layers');
   const [selectedLayer, setSelectedLayer] = useState<number>(10);
   const [selectedHead, setSelectedHead] = useState<number>(0);
   const [selectedTokenIdx, setSelectedTokenIdx] = useState<number>(3);
+
+  useEffect(() => {
+    setProfileId(initialProfile);
+  }, [initialProfile]);
+
+  const activeProfile = TARGET_PROFILES[profileId] ?? TARGET_PROFILES.baseline;
+  const sampleTokens = activeProfile.sampleTokens;
+  const layerProfiles = buildLayerProfiles(activeProfile);
+  const tokenMetrics = sampleTokens.map((token, idx) => ({
+    token,
+    entropy: Number(Math.max(0.35, baseTokenStats[idx].entropy + activeProfile.layerBias * 1.1).toFixed(2)),
+    norm: Number((baseTokenStats[idx].norm + activeProfile.mlpBoost * 18).toFixed(1)),
+    topProb: Math.min(0.97, Math.max(0.28, baseTokenStats[idx].topProb - activeProfile.layerBias * 0.25)),
+  }));
 
   const activeLayer =
     layerProfiles.find((l) => l.layer === selectedLayer) ?? layerProfiles[0];
@@ -98,6 +180,36 @@ export function LIIOObservatoryConsole() {
         </div>
       </div>
 
+      {/* Model Loading & Target Research Initiative Bar */}
+      <div className="flex flex-col gap-3 border-b border-white/[0.06] bg-[#07090E] px-5 py-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mr-2">
+            Loaded Model Profile:
+          </span>
+          {(Object.keys(TARGET_PROFILES) as LIIOTargetProfileId[]).map((id) => {
+            const prof = TARGET_PROFILES[id];
+            const active = profileId === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setProfileId(id)}
+                className={`sci-chip rounded border px-2.5 py-1 font-mono text-[11px] whitespace-nowrap ${
+                  active
+                    ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-white'
+                    : 'border-white/[0.08] bg-[#0B0E17] text-slate-400 hover:text-white'
+                }`}
+              >
+                {prof.label}
+              </button>
+            );
+          })}
+        </div>
+        <span className="font-mono text-[11px] text-slate-400">
+          {activeProfile.architectureNote}
+        </span>
+      </div>
+
       {/* Main Instrument Viewport */}
       <div className="p-6">
         {mode === 'layers' && (
@@ -105,7 +217,7 @@ export function LIIOObservatoryConsole() {
             <div className="lg:col-span-8 space-y-4">
               <div className="flex items-center justify-between">
                 <h4 className="font-display text-sm font-semibold text-white">
-                  Illustrative Transformer Layer Contribution Profile (L01–L16)
+                  Illustrative Layer Contribution Profile ({activeProfile.label} · L01–L16)
                 </h4>
                 <span className="font-mono text-xs text-slate-400">
                   Residual Stream Delta
@@ -375,7 +487,19 @@ export function LIIOObservatoryConsole() {
                   fill="none"
                   stroke="#38BDF8"
                   strokeWidth="2"
-                  points="45,26 120,30 195,38 270,48 345,62 420,84 495,108 570,122 615,128"
+                  points={[
+                    [45, 26],
+                    [120, 30],
+                    [195, 38],
+                    [270, 48 + Math.round(activeProfile.baseCosineShift * 0.4)],
+                    [345, 62 + Math.round(activeProfile.baseCosineShift * 0.6)],
+                    [420, 84 + activeProfile.baseCosineShift],
+                    [495, 108 + activeProfile.baseCosineShift],
+                    [570, 122 + activeProfile.baseCosineShift],
+                    [615, 128 + activeProfile.baseCosineShift],
+                  ]
+                    .map(([x, y]) => `${x},${Math.max(20, Math.min(145, y))}`)
+                    .join(' ')}
                 />
                 {/* Teacher vs Student distillation illustrative curve */}
                 <polyline
@@ -383,7 +507,19 @@ export function LIIOObservatoryConsole() {
                   stroke="#818CF8"
                   strokeWidth="2"
                   strokeDasharray="5 4"
-                  points="45,40 120,46 195,55 270,64 345,76 420,92 495,98 570,104 615,108"
+                  points={[
+                    [45, 40],
+                    [120, 46],
+                    [195, 55],
+                    [270, 64],
+                    [345, 76 + Math.round(activeProfile.baseCosineShift * 0.4)],
+                    [420, 92 + Math.round(activeProfile.baseCosineShift * 0.5)],
+                    [495, 98 + Math.round(activeProfile.baseCosineShift * 0.5)],
+                    [570, 104 + Math.round(activeProfile.baseCosineShift * 0.5)],
+                    [615, 108 + Math.round(activeProfile.baseCosineShift * 0.5)],
+                  ]
+                    .map(([x, y]) => `${x},${Math.max(22, Math.min(145, y))}`)
+                    .join(' ')}
                 />
 
                 <text x="45" y="168" fill="#64748B" fontSize="10" fontFamily="IBM Plex Mono">Layer 01</text>

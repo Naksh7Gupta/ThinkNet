@@ -8,10 +8,17 @@ import {
   getEpisodesBySeriesId,
   getSeriesByFamilySlug,
 } from '../../data/environments';
+import {
+  allResearchSeriesEpisodes,
+  getResearchEpisodeBySlug,
+  getResearchEpisodesBySeriesSlug,
+  getResearchSeriesBySlug,
+  researchSeriesCatalog,
+} from '../../data/researchSeries';
 import { standardDifficultyLevels } from '../../data/engine/universalEngine';
 import { ResearchImage } from '../../components/shared/ResearchImage';
 import { visualAssets } from '../../data/visualAssets';
-import { FamilySlug } from '../../types/thinknet';
+import { FamilySlug, ResearchSeriesSlug } from '../../types/thinknet';
 
 type TrainingFormat =
   | 'SFT Trajectory'
@@ -75,7 +82,44 @@ const presetSlugs = [
 export function DataGeneratorPage() {
   const [searchParams] = useSearchParams();
   const initialEpSlug = searchParams.get('episode');
+  const initialSeriesParam = searchParams.get('series') as ResearchSeriesSlug | null;
+  const initialSeriesEpSlug = searchParams.get('seriesEpisode');
+  const initialSourceParam = searchParams.get('source');
+  const initialTopic = searchParams.get('topic') ?? '';
   const initialEp = initialEpSlug ? getEpisodeBySlug(initialEpSlug) : undefined;
+  const initialResearchSeries = initialSeriesParam
+    ? getResearchSeriesBySlug(initialSeriesParam)
+    : undefined;
+  const initialResearchEp =
+    initialSeriesParam && initialSeriesEpSlug
+      ? getResearchEpisodeBySlug(initialSeriesParam, initialSeriesEpSlug)
+      : undefined;
+
+  const [catalogSource, setCatalogSource] = useState<'environments' | 'research-series'>(
+    initialResearchSeries || initialResearchEp || initialSourceParam === 'research-series'
+      ? 'research-series'
+      : 'environments'
+  );
+
+  const [researchSeriesSlug, setResearchSeriesSlug] = useState<ResearchSeriesSlug>(
+    initialResearchEp?.seriesSlug ?? initialResearchSeries?.slug ?? 'mythor'
+  );
+
+  const researchEpisodesInSeries = useMemo(
+    () => getResearchEpisodesBySeriesSlug(researchSeriesSlug),
+    [researchSeriesSlug]
+  );
+
+  const [researchEpisodeSlug, setResearchEpisodeSlug] = useState<string>(
+    initialResearchEp?.slug ?? researchEpisodesInSeries[0]?.slug ?? ''
+  );
+
+  useEffect(() => {
+    if (!researchEpisodesInSeries.some((e) => e.slug === researchEpisodeSlug)) {
+      const next = researchEpisodesInSeries[0];
+      if (next) setResearchEpisodeSlug(next.slug);
+    }
+  }, [researchSeriesSlug, researchEpisodesInSeries, researchEpisodeSlug]);
 
   const [familySlug, setFamilySlug] = useState<FamilySlug>(
     initialEp?.familySlug ?? 'low-level-engineering'
@@ -101,11 +145,24 @@ export function DataGeneratorPage() {
 
   useEffect(() => {
     if (initialEp) {
+      setCatalogSource('environments');
       setFamilySlug(initialEp.familySlug);
       setSeriesId(initialEp.seriesId);
       setEpisodeSlug(initialEp.slug);
     }
   }, [initialEpSlug]);
+
+  useEffect(() => {
+    if (initialResearchSeries || initialResearchEp || initialSourceParam === 'research-series') {
+      setCatalogSource('research-series');
+      if (initialResearchEp) {
+        setResearchSeriesSlug(initialResearchEp.seriesSlug);
+        setResearchEpisodeSlug(initialResearchEp.slug);
+      } else if (initialResearchSeries) {
+        setResearchSeriesSlug(initialResearchSeries.slug);
+      }
+    }
+  }, [initialSeriesParam, initialSeriesEpSlug, initialSourceParam]);
 
   // Sync seriesId when family changes
   useEffect(() => {
@@ -136,6 +193,36 @@ export function DataGeneratorPage() {
     episodesInSeries[0] ??
     allEpisodes[0];
 
+  const selectedResearchSeries =
+    researchSeriesCatalog.find((s) => s.slug === researchSeriesSlug) ?? researchSeriesCatalog[0];
+  const selectedResearchEpisode =
+    researchEpisodesInSeries.find((e) => e.slug === researchEpisodeSlug) ??
+    researchEpisodesInSeries[0] ??
+    allResearchSeriesEpisodes[0];
+
+  const activeTargetSummary =
+    catalogSource === 'research-series'
+      ? {
+          codeOrNumber: selectedResearchEpisode.code,
+          name: selectedResearchEpisode.title,
+          slug: selectedResearchEpisode.slug,
+          objective: selectedResearchEpisode.description,
+          learningObjectives: selectedResearchEpisode.learningObjectives,
+          specRoute: `/series/${selectedResearchSeries.slug}/${selectedResearchEpisode.slug}`,
+          familyName: `${selectedResearchSeries.domainName} · ${selectedResearchSeries.subfield}`,
+          seriesName: `${selectedResearchSeries.name} (${selectedResearchEpisode.groupName})`,
+        }
+      : {
+          codeOrNumber: selectedEpisode.number,
+          name: selectedEpisode.name,
+          slug: selectedEpisode.slug,
+          objective: selectedEpisode.objective,
+          learningObjectives: selectedEpisode.learningObjectives,
+          specRoute: `/episodes/${selectedEpisode.slug}`,
+          familyName: selectedFamily.name,
+          seriesName: selectedSeries?.name ?? selectedEpisode.seriesName,
+        };
+
   const [difficultyLevel, setDifficultyLevel] = useState<string>(
     'Level 3 — Advanced'
   );
@@ -143,7 +230,13 @@ export function DataGeneratorPage() {
     'Verifiable Reward (RLVR)'
   );
   const [sampleCount, setSampleCount] = useState<number>(3);
-  const [customFocus, setCustomFocus] = useState<string>('');
+  const [customFocus, setCustomFocus] = useState<string>(initialTopic);
+
+  useEffect(() => {
+    if (initialTopic) {
+      setCustomFocus(initialTopic);
+    }
+  }, [initialTopic]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -154,13 +247,13 @@ export function DataGeneratorPage() {
   const applyPreset = (slug: string) => {
     const ep = getEpisodeBySlug(slug);
     if (!ep) return;
+    setCatalogSource('environments');
     setFamilySlug(ep.familySlug);
     setSeriesId(ep.seriesId);
     setEpisodeSlug(ep.slug);
   };
 
   const handleGenerate = async () => {
-    if (!selectedEpisode) return;
     setLoading(true);
     setError(null);
 
@@ -169,11 +262,11 @@ export function DataGeneratorPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          familyName: selectedFamily.name,
-          seriesName: selectedSeries?.name ?? selectedEpisode.seriesName,
-          episodeName: selectedEpisode.name,
-          episodeObjective: selectedEpisode.objective,
-          learningObjectives: selectedEpisode.learningObjectives,
+          familyName: activeTargetSummary.familyName,
+          seriesName: activeTargetSummary.seriesName,
+          episodeName: activeTargetSummary.name,
+          episodeObjective: activeTargetSummary.objective,
+          learningObjectives: activeTargetSummary.learningObjectives,
           difficultyLevel,
           trainingFormat,
           sampleCount,
@@ -219,12 +312,12 @@ export function DataGeneratorPage() {
   };
 
   const handleDownload = () => {
-    if (!jsonlString || !selectedEpisode) return;
+    if (!jsonlString) return;
     const blob = new Blob([jsonlString], { type: 'application/x-ndjson' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `thinknet-${selectedEpisode.slug}-${Date.now()}.jsonl`;
+    a.download = `thinknet-${activeTargetSummary.slug}-${Date.now()}.jsonl`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -256,10 +349,10 @@ export function DataGeneratorPage() {
                   key={slug}
                   type="button"
                   onClick={() => applyPreset(slug)}
-                  className={`rounded border px-2.5 py-1 text-xs transition-colors whitespace-nowrap ${
+                  className={`sci-chip rounded border px-2.5 py-1 text-xs whitespace-nowrap ${
                     selectedEpisode?.slug === slug
                       ? 'border-[#38BDF8] bg-[#38BDF8]/10 text-white'
-                      : 'border-white/[0.1] bg-[#0B0E17] text-slate-300 hover:border-white/25 hover:text-white'
+                      : 'border-white/[0.1] bg-[#0B0E17] text-slate-300 hover:text-white'
                   }`}
                 >
                   {ep.name}
@@ -269,12 +362,13 @@ export function DataGeneratorPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-5 overflow-hidden rounded-lg border border-white/[0.08]">
+        <div className="lg:col-span-5 sci-panel overflow-hidden rounded-lg border border-white/[0.08]">
           <ResearchImage
             src={visualAssets.heroLab.src}
             alt={visualAssets.heroLab.alt}
             caption="Data Research Agent · Curriculum Synthesis & Trajectory Export"
             aspectClass="aspect-video lg:h-full"
+            interactive
           />
         </div>
       </header>
@@ -288,85 +382,167 @@ export function DataGeneratorPage() {
               Curriculum &amp; Export Configuration
             </h2>
             <p className="mt-1 text-xs text-slate-400">
-              Bind generation strictly to an episode in the ThinkNet registry.
+              Bind generation strictly to an episode in ThinkNet&apos;s Environments or Research Series.
             </p>
           </div>
 
-          {/* Environment Family */}
-          <div className="space-y-1.5">
-            <label
-              htmlFor="gen-family"
-              className="block font-mono text-[11px] uppercase tracking-wider text-slate-400"
+          {/* Source Registry Switch */}
+          <div className="grid grid-cols-2 gap-1 rounded-md border border-white/[0.08] bg-[#07090E] p-1">
+            <button
+              type="button"
+              onClick={() => setCatalogSource('environments')}
+              className={`sci-chip rounded py-1.5 text-xs font-medium ${
+                catalogSource === 'environments'
+                  ? 'bg-[#3B82F6] text-white'
+                  : 'text-slate-400 hover:text-white'
+              }`}
             >
-              Environment Family
-            </label>
-            <select
-              id="gen-family"
-              value={familySlug}
-              onChange={(e) => setFamilySlug(e.target.value as FamilySlug)}
-              className="w-full rounded-md border border-white/[0.12] bg-[#07090E] px-3 py-2 text-sm text-white focus:border-[#3B82F6] focus:outline-none"
+              Environments ({allEpisodes.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setCatalogSource('research-series')}
+              className={`sci-chip rounded py-1.5 text-xs font-medium ${
+                catalogSource === 'research-series'
+                  ? 'bg-[#3B82F6] text-white'
+                  : 'text-slate-400 hover:text-white'
+              }`}
             >
-              {environmentFamilies.map((f) => (
-                <option key={f.id} value={f.slug}>
-                  {f.number}. {f.name}
-                </option>
-              ))}
-            </select>
+              Research Series ({allResearchSeriesEpisodes.length})
+            </button>
           </div>
 
-          {/* Series */}
-          <div className="space-y-1.5">
-            <label
-              htmlFor="gen-series"
-              className="block font-mono text-[11px] uppercase tracking-wider text-slate-400"
-            >
-              Series / Environment
-            </label>
-            <select
-              id="gen-series"
-              value={seriesId}
-              onChange={(e) => setSeriesId(e.target.value)}
-              className="w-full rounded-md border border-white/[0.12] bg-[#07090E] px-3 py-2 text-sm text-white focus:border-[#3B82F6] focus:outline-none"
-            >
-              {seriesInFamily.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.code}: {s.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Episode */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label
-                htmlFor="gen-episode"
-                className="block font-mono text-[11px] uppercase tracking-wider text-slate-400"
-              >
-                Target Episode
-              </label>
-              {selectedEpisode && (
-                <Link
-                  to={`/episodes/${selectedEpisode.slug}`}
-                  className="text-[11px] text-[#38BDF8] hover:underline"
+          {catalogSource === 'environments' ? (
+            <>
+              {/* Environment Family */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="gen-family"
+                  className="block font-mono text-[11px] uppercase tracking-wider text-slate-400"
                 >
-                  View Spec →
-                </Link>
-              )}
-            </div>
-            <select
-              id="gen-episode"
-              value={episodeSlug}
-              onChange={(e) => setEpisodeSlug(e.target.value)}
-              className="w-full rounded-md border border-white/[0.12] bg-[#07090E] px-3 py-2 text-sm text-white focus:border-[#3B82F6] focus:outline-none"
-            >
-              {episodesInSeries.map((ep) => (
-                <option key={ep.id} value={ep.slug}>
-                  {ep.number} — {ep.name}
-                </option>
-              ))}
-            </select>
-          </div>
+                  Environment Family
+                </label>
+                <select
+                  id="gen-family"
+                  value={familySlug}
+                  onChange={(e) => setFamilySlug(e.target.value as FamilySlug)}
+                  className="w-full rounded-md border border-white/[0.12] bg-[#07090E] px-3 py-2 text-sm text-white focus:border-[#3B82F6] focus:outline-none"
+                >
+                  {environmentFamilies.map((f) => (
+                    <option key={f.id} value={f.slug}>
+                      {f.number}. {f.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Series */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="gen-series"
+                  className="block font-mono text-[11px] uppercase tracking-wider text-slate-400"
+                >
+                  Series / Environment
+                </label>
+                <select
+                  id="gen-series"
+                  value={seriesId}
+                  onChange={(e) => setSeriesId(e.target.value)}
+                  className="w-full rounded-md border border-white/[0.12] bg-[#07090E] px-3 py-2 text-sm text-white focus:border-[#3B82F6] focus:outline-none"
+                >
+                  {seriesInFamily.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.code}: {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Episode */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="gen-episode"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-slate-400"
+                  >
+                    Target Episode
+                  </label>
+                  <Link
+                    to={activeTargetSummary.specRoute}
+                    className="text-[11px] text-[#38BDF8] hover:underline"
+                  >
+                    View Spec →
+                  </Link>
+                </div>
+                <select
+                  id="gen-episode"
+                  value={episodeSlug}
+                  onChange={(e) => setEpisodeSlug(e.target.value)}
+                  className="w-full rounded-md border border-white/[0.12] bg-[#07090E] px-3 py-2 text-sm text-white focus:border-[#3B82F6] focus:outline-none"
+                >
+                  {episodesInSeries.map((ep) => (
+                    <option key={ep.id} value={ep.slug}>
+                      {ep.number} — {ep.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Research Series Selector */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="gen-rs-series"
+                  className="block font-mono text-[11px] uppercase tracking-wider text-slate-400"
+                >
+                  Research Series
+                </label>
+                <select
+                  id="gen-rs-series"
+                  value={researchSeriesSlug}
+                  onChange={(e) => setResearchSeriesSlug(e.target.value as ResearchSeriesSlug)}
+                  className="w-full rounded-md border border-white/[0.12] bg-[#07090E] px-3 py-2 text-sm text-white focus:border-[#3B82F6] focus:outline-none"
+                >
+                  {researchSeriesCatalog.map((rs) => (
+                    <option key={rs.id} value={rs.slug}>
+                      {rs.name} — {rs.subfield}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Research Series Episode */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="gen-rs-episode"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-slate-400"
+                  >
+                    Target Series Episode
+                  </label>
+                  <Link
+                    to={activeTargetSummary.specRoute}
+                    className="text-[11px] text-[#38BDF8] hover:underline"
+                  >
+                    View Spec →
+                  </Link>
+                </div>
+                <select
+                  id="gen-rs-episode"
+                  value={researchEpisodeSlug}
+                  onChange={(e) => setResearchEpisodeSlug(e.target.value)}
+                  className="w-full rounded-md border border-white/[0.12] bg-[#07090E] px-3 py-2 text-sm text-white focus:border-[#3B82F6] focus:outline-none"
+                >
+                  {researchEpisodesInSeries.map((ep) => (
+                    <option key={ep.id} value={ep.slug}>
+                      {ep.code} — {ep.title} ({ep.groupName})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </>
+          )}
 
           {/* Difficulty Level */}
           <div className="space-y-1.5">
@@ -406,10 +582,10 @@ export function DataGeneratorPage() {
                     key={fmt.id}
                     type="button"
                     onClick={() => setTrainingFormat(fmt.id)}
-                    className={`w-full rounded-md border p-3 text-left transition-colors ${
+                    className={`sci-chip w-full rounded-md border p-3 text-left ${
                       active
-                        ? 'border-[#3B82F6] bg-[#3B82F6]/10'
-                        : 'border-white/[0.08] bg-[#07090E] hover:border-white/20'
+                        ? 'border-[#38BDF8]/70 bg-[#3B82F6]/12'
+                        : 'border-white/[0.08] bg-[#07090E]'
                     }`}
                   >
                     <p className="text-xs font-semibold text-white">{fmt.id}</p>
@@ -433,10 +609,10 @@ export function DataGeneratorPage() {
                   key={n}
                   type="button"
                   onClick={() => setSampleCount(n)}
-                  className={`rounded border py-2 font-mono text-xs tabular-nums transition-colors ${
+                  className={`sci-chip rounded border py-2 font-mono text-xs tabular-nums ${
                     sampleCount === n
                       ? 'border-[#3B82F6] bg-[#3B82F6] text-white'
-                      : 'border-white/[0.08] bg-[#07090E] text-slate-300 hover:border-white/25'
+                      : 'border-white/[0.08] bg-[#07090E] text-slate-300'
                   }`}
                 >
                   {n} {n === 1 ? 'Sample' : 'Samples'}
@@ -467,7 +643,7 @@ export function DataGeneratorPage() {
             type="button"
             disabled={loading}
             onClick={handleGenerate}
-            className="flex w-full items-center justify-center gap-2 rounded-md bg-[#3B82F6] px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-[#2563EB] disabled:opacity-50"
+            className="sci-btn flex w-full items-center justify-center gap-2 rounded-md bg-[#3B82F6] px-4 py-3 text-sm font-medium text-white hover:bg-[#2563EB] disabled:opacity-50"
           >
             {loading ? (
               <>
@@ -486,21 +662,19 @@ export function DataGeneratorPage() {
         {/* Right Output & Dataset Inspector */}
         <section className="lg:col-span-8 space-y-6">
           {/* Selected Episode Context Strip */}
-          {selectedEpisode && (
-            <div className="rounded-lg border border-white/[0.08] bg-[#0B0E17] p-5 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-                <span className="font-mono text-[#38BDF8]">
-                  Active Target: {selectedEpisode.number} · {selectedEpisode.name}
-                </span>
-                <span className="font-mono tabular-nums">
-                  {selectedEpisode.learningObjectives.length} Learning Objectives
-                </span>
-              </div>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                {selectedEpisode.objective}
-              </p>
+          <div className="rounded-lg border border-white/[0.08] bg-[#0B0E17] p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+              <span className="font-mono text-[#38BDF8]">
+                Active Target: {activeTargetSummary.codeOrNumber} · {activeTargetSummary.name}
+              </span>
+              <span className="font-mono tabular-nums">
+                {activeTargetSummary.learningObjectives.length} Learning Objectives
+              </span>
             </div>
-          )}
+            <p className="text-xs text-slate-300 leading-relaxed">
+              {activeTargetSummary.objective}
+            </p>
+          </div>
 
           {/* Error State */}
           {error && (
@@ -596,7 +770,7 @@ export function DataGeneratorPage() {
                     <button
                       type="button"
                       onClick={handleCopy}
-                      className="inline-flex items-center gap-1.5 rounded border border-white/[0.12] bg-[#07090E] px-3 py-1.5 text-xs text-slate-200 hover:border-white/30"
+                      className="sci-btn inline-flex items-center gap-1.5 rounded border border-white/[0.12] bg-[#07090E] px-3 py-1.5 text-xs text-slate-200"
                     >
                       {copied ? (
                         <>
@@ -614,7 +788,7 @@ export function DataGeneratorPage() {
                     <button
                       type="button"
                       onClick={handleDownload}
-                      className="inline-flex items-center gap-1.5 rounded bg-[#3B82F6] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#2563EB]"
+                      className="sci-btn inline-flex items-center gap-1.5 rounded bg-[#3B82F6] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#2563EB]"
                     >
                       <Download className="h-3.5 w-3.5" />
                       <span>Export .jsonl</span>
@@ -639,7 +813,7 @@ export function DataGeneratorPage() {
                   {result.samples.map((sample) => (
                     <article
                       key={sample.sampleId}
-                      className="rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6 space-y-4"
+                      className="sci-panel rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6 space-y-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                         <span className="font-mono text-[#38BDF8]">{sample.sampleId}</span>

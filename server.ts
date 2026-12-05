@@ -38,9 +38,192 @@ function getGeminiClient() {
   });
 }
 
+const RESEARCH_STORE_DIR = path.resolve(__dirname, '.thinknet-data');
+const RESEARCH_STORE_FILE = path.join(RESEARCH_STORE_DIR, 'research-workspace.json');
+
+const VALID_LIFECYCLE_STATUSES = new Set([
+  'Proposed',
+  'In Design',
+  'Prototyping',
+  'Evaluating',
+  'Validated',
+]);
+const VALID_LOG_TYPES = new Set(['Hypothesis', 'Finding', 'Experiment', 'Result']);
+const VALID_VERIFICATION_STATUSES = new Set([
+  'Proposed',
+  'Observed',
+  'Verified',
+  'Inconclusive',
+]);
+
+interface PersistedWorkspaceStore {
+  seriesStatuses: Record<string, string>;
+  episodeStatuses: Record<string, string>;
+  challengeStatuses: Record<string, string>;
+  logs: Array<{
+    id: string;
+    seriesId: string;
+    episodeId?: string;
+    challengeId?: string;
+    entryType: string;
+    title: string;
+    summary: string;
+    metricsOrObservation?: string;
+    liioModuleUsed?: string;
+    verificationStatus: string;
+    createdAt: string;
+  }>;
+  updatedAt: string;
+}
+
+function readResearchStore(): PersistedWorkspaceStore {
+  try {
+    if (fs.existsSync(RESEARCH_STORE_FILE)) {
+      const raw = fs.readFileSync(RESEARCH_STORE_FILE, 'utf-8');
+      const parsed = JSON.parse(raw) as Partial<PersistedWorkspaceStore>;
+      return {
+        seriesStatuses: parsed.seriesStatuses ?? {},
+        episodeStatuses: parsed.episodeStatuses ?? {},
+        challengeStatuses: parsed.challengeStatuses ?? {},
+        logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+        updatedAt: parsed.updatedAt ?? new Date().toISOString(),
+      };
+    }
+  } catch {
+    // Fall back to empty baseline store if corrupted or unreadable
+  }
+  return {
+    seriesStatuses: {},
+    episodeStatuses: {},
+    challengeStatuses: {},
+    logs: [],
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+function writeResearchStore(store: PersistedWorkspaceStore): void {
+  fs.mkdirSync(RESEARCH_STORE_DIR, { recursive: true });
+  store.updatedAt = new Date().toISOString();
+  fs.writeFileSync(RESEARCH_STORE_FILE, JSON.stringify(store, null, 2), 'utf-8');
+}
+
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
+
+  app.get('/api/research-workspace', (_req, res) => {
+    const store = readResearchStore();
+    res.json(store);
+  });
+
+  app.patch('/api/research-workspace/status', (req, res) => {
+    const { targetType, targetId, status } = req.body as {
+      targetType?: string;
+      targetId?: string;
+      status?: string;
+    };
+
+    if (
+      !targetId ||
+      typeof targetId !== 'string' ||
+      targetId.length > 120 ||
+      !status ||
+      !VALID_LIFECYCLE_STATUSES.has(status)
+    ) {
+      res.status(400).json({ error: 'Invalid targetId or lifecycle status.' });
+      return;
+    }
+
+    const store = readResearchStore();
+    if (targetType === 'series') {
+      store.seriesStatuses[targetId] = status;
+    } else if (targetType === 'episode') {
+      store.episodeStatuses[targetId] = status;
+    } else if (targetType === 'challenge') {
+      store.challengeStatuses[targetId] = status;
+    } else {
+      res.status(400).json({ error: 'targetType must be series, episode, or challenge.' });
+      return;
+    }
+
+    writeResearchStore(store);
+    res.json(store);
+  });
+
+  app.post('/api/research-workspace/logs', (req, res) => {
+    const body = req.body as {
+      seriesId?: string;
+      episodeId?: string;
+      challengeId?: string;
+      entryType?: string;
+      title?: string;
+      summary?: string;
+      metricsOrObservation?: string;
+      liioModuleUsed?: string;
+      verificationStatus?: string;
+    };
+
+    const title = typeof body.title === 'string' ? body.title.trim() : '';
+    const summary = typeof body.summary === 'string' ? body.summary.trim() : '';
+
+    if (
+      !body.seriesId ||
+      typeof body.seriesId !== 'string' ||
+      !body.entryType ||
+      !VALID_LOG_TYPES.has(body.entryType) ||
+      title.length < 3 ||
+      title.length > 160 ||
+      summary.length < 10 ||
+      summary.length > 2000
+    ) {
+      res.status(400).json({
+        error:
+          'Provide valid seriesId, entryType, title (3–160 chars), and summary (10–2000 chars).',
+      });
+      return;
+    }
+
+    const verificationStatus =
+      body.verificationStatus && VALID_VERIFICATION_STATUSES.has(body.verificationStatus)
+        ? body.verificationStatus
+        : 'Proposed';
+
+    const store = readResearchStore();
+    const newEntry = {
+      id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      seriesId: body.seriesId,
+      ...(body.episodeId ? { episodeId: String(body.episodeId).slice(0, 120) } : {}),
+      ...(body.challengeId ? { challengeId: String(body.challengeId).slice(0, 120) } : {}),
+      entryType: body.entryType,
+      title,
+      summary,
+      ...(body.metricsOrObservation
+        ? { metricsOrObservation: String(body.metricsOrObservation).trim().slice(0, 500) }
+        : {}),
+      ...(body.liioModuleUsed
+        ? { liioModuleUsed: String(body.liioModuleUsed).trim().slice(0, 120) }
+        : {}),
+      verificationStatus,
+      createdAt: new Date().toISOString(),
+    };
+
+    store.logs.unshift(newEntry);
+    writeResearchStore(store);
+    res.status(201).json({ entry: newEntry, store });
+  });
+
+  app.delete('/api/research-workspace/logs/:id', (req, res) => {
+    const id = req.params.id;
+    const store = readResearchStore();
+    const initialLen = store.logs.length;
+    store.logs = store.logs.filter((entry) => entry.id !== id);
+    if (store.logs.length === initialLen) {
+      res.status(404).json({ error: 'Research log entry not found.' });
+      return;
+    }
+    writeResearchStore(store);
+    res.json(store);
+  });
 
   app.post('/api/data-generator', async (req, res) => {
     const body = req.body as Partial<GeneratorPayload>;

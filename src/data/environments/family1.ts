@@ -11,7 +11,7 @@ export const family1Series: EnvironmentSeries[] = [
     description:
       'Investigates complex multi-source inquiry, scientific literature analysis, claim cross-verification, and evidence-backed synthesis.',
     objective: 'Develop rigorous, source-grounded deep research and evidence synthesis capabilities.',
-    episodeIds: ['ep-f1-beat-perplexity'],
+    episodeIds: ['ep-f1-beat-perplexity', 'ep-f1-adversarial-verification'],
   },
   {
     id: 'env-mathematics',
@@ -55,6 +55,7 @@ export const family1Series: EnvironmentSeries[] = [
       'ep-f1-experimental-design',
       'ep-f1-hypothesis-gen',
       'ep-f1-computational-science',
+      'ep-f1-autonomous-lab-loop',
     ],
   },
   {
@@ -756,5 +757,69 @@ export const family1Episodes: Episode[] = [
     expectedCompetencies: ['Empirical assessment of long-context model reliability'],
     relatedEpisodeIds: ['ep-f1-long-context-retrieval', 'ep-f4-agent-memory-systems'],
     relatedEnvironmentIds: ['env-long-context'],
+  },
+  {
+    id: 'ep-f1-adversarial-verification',
+    slug: 'adversarial-claim-verification-and-epistemic-calibration',
+    number: 'A-02',
+    name: 'Adversarial Claim Verification & Epistemic Calibration',
+    familyId: 'fam-01',
+    familySlug: 'intelligence-research',
+    seriesId: 'env-deep-research',
+    seriesName: 'Deep Research Environment',
+    description:
+      'Stress-testing deep-research synthesis under poisoned citations, selectively cropped statistical claims, retracted preprints, and conflicting empirical sources.',
+    objective:
+      'Detect fabricated or misleading citations, quantify epistemic uncertainty accurately, and isolate primary empirical evidence from derivative commentary.',
+    learningObjectives: [
+      'Cross-verify quantitative claims directly against primary source tables and methodology sections.',
+      'Detect poisoned, circular, or retracted citations across multi-hop reference graphs.',
+      'Calibrate confidence intervals and explicitly surface unresolved empirical disagreements.',
+    ],
+    technicalCapabilities: [
+      'Primary-source provenance tracing',
+      'Statistical cherry-picking & contradiction detection',
+      'Calibrated uncertainty reporting',
+    ],
+    expectedCompetencies: [
+      'Zero unverified citation propagation under adversarial source poisoning',
+      'Transparent distinction between established consensus and contested evidence',
+    ],
+    finalChallenge:
+      'Audit a 40-source contested scientific briefing containing planted citation anomalies and produce a verified, uncertainty-calibrated synthesis.',
+    relatedEpisodeIds: ['ep-f1-beat-perplexity', 'ep-f1-info-consistency'],
+    relatedEnvironmentIds: ['env-deep-research', 'env-long-context'],
+  },
+  {
+    id: 'ep-f1-autonomous-lab-loop',
+    slug: 'closed-loop-autonomous-lab-experimentation',
+    number: 'C-09',
+    name: 'Closed-Loop Autonomous Lab Experimentation',
+    familyId: 'fam-01',
+    familySlug: 'intelligence-research',
+    seriesId: 'env-science',
+    seriesName: 'Science Environment',
+    description:
+      'Sequential scientific experimentation in simulated wet-lab and physical-assay environments with noisy instrumentation, reagent budgets, and Bayesian hypothesis updating.',
+    objective:
+      'Plan optimal next experiments, control confounding variables, and terminate falsified hypotheses early without exhausting experimental budgets.',
+    learningObjectives: [
+      'Formulate informative sequential assays under strict cost and sample budgets.',
+      'Update posterior belief distributions from noisy or partially failed instrument readouts.',
+      'Enforce negative controls, randomization, and safety boundary checks before execution.',
+    ],
+    technicalCapabilities: [
+      'Bayesian experimental design',
+      'Noisy telemetry anomaly filtering',
+      'Falsification-driven stopping policies',
+    ],
+    expectedCompetencies: [
+      'Discovering true causal parameters in fewer experimental cycles than static baselines',
+      'Honest reporting of inconclusive or falsified experimental runs',
+    ],
+    finalChallenge:
+      'Identify an unknown multi-factor catalytic reaction law within a fixed 12-assay instrument budget while accounting for sensor noise.',
+    relatedEpisodeIds: ['ep-f1-experimental-design', 'ep-f1-hypothesis-gen', 'ep-f2-scientific-researcher'],
+    relatedEnvironmentIds: ['env-science', 'series-advanced-agentic-research'],
   },
 ];

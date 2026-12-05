@@ -4,6 +4,7 @@ import { ArrowRight, Search } from 'lucide-react';
 import {
   adaptiveEpisodeLoop,
   engineHierarchy,
+  expandedSupportedDomains,
   roboticsInterconnectionDomains,
   standardDifficultyLevels,
   universalEngineComponents,
@@ -25,7 +26,11 @@ const componentLayers: Array<'All' | EngineComponent['layer']> = [
 export function EpisodesDirectoryPage() {
   const [selectedStep, setSelectedStep] = useState(0);
   const [layerFilter, setLayerFilter] = useState<'All' | EngineComponent['layer']>('All');
+  const [selectedCompId, setSelectedCompId] = useState<string>(
+    universalEngineComponents[0]?.id ?? ''
+  );
   const [selectedAdaptiveStep, setSelectedAdaptiveStep] = useState(0);
+  const [selectedDifficultyIdx, setSelectedDifficultyIdx] = useState(2);
 
   const [familyFilter, setFamilyFilter] = useState<'all' | FamilySlug>('all');
   const [episodeQuery, setEpisodeQuery] = useState('');
@@ -79,19 +84,20 @@ export function EpisodesDirectoryPage() {
             <div className="mt-5">
               <Link
                 to="/data-generator"
-                className="inline-flex items-center gap-2 rounded-md border border-[#3B82F6]/50 bg-[#3B82F6]/10 px-4 py-2 text-xs font-medium text-[#38BDF8] hover:bg-[#3B82F6]/20 hover:text-white"
+                className="sci-btn inline-flex items-center gap-2 rounded-md border border-[#3B82F6]/50 bg-[#3B82F6]/15 px-4 py-2 text-xs font-medium text-[#38BDF8] hover:bg-[#3B82F6]/25 hover:text-white"
               >
                 <span>Synthesize Episode Training Data</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>
-          <div className="lg:col-span-5 overflow-hidden rounded-lg border border-white/[0.08]">
+          <div className="lg:col-span-5 sci-panel overflow-hidden rounded-lg border border-white/[0.08]">
             <ResearchImage
               src={visualAssets.families['agentic-generative'].src}
               alt={visualAssets.families['agentic-generative'].alt}
               caption="Universal Episode Engine · Registry, Task Generation & Trajectory Export"
               aspectClass="aspect-video lg:h-full"
+              interactive
             />
           </div>
         </div>
@@ -115,10 +121,10 @@ export function EpisodesDirectoryPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedStep(idx)}
-                    className={`flex-1 rounded-md border p-4 text-left transition-colors ${
+                    className={`sci-panel flex-1 rounded-md border p-4 text-left ${
                       active
-                        ? 'border-[#3B82F6] bg-[#3B82F6]/12'
-                        : 'border-white/[0.08] bg-[#07090E] hover:border-white/20'
+                        ? 'border-[#38BDF8]/70 bg-[#3B82F6]/15 shadow-[0_0_24px_rgba(56,189,248,0.14)]'
+                        : 'border-white/[0.08] bg-[#07090E]'
                     }`}
                   >
                     <span className="font-mono text-[11px] text-[#38BDF8]">
@@ -168,10 +174,11 @@ export function EpisodesDirectoryPage() {
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h2 className="font-display text-2xl font-bold text-white">
-              Fifteen Standard Episode Components
+              Sixteen Standard Environment Engine Components
             </h2>
             <p className="mt-1 text-sm text-slate-400">
-              Shared modular architecture powering every episode across all four environment families.
+              Shared modular architecture powering every episode across research, MMTE multimodal,
+              MIE multilingual, safety, and enterprise domains.
             </p>
           </div>
           <div className="flex flex-wrap gap-1 rounded-lg border border-white/[0.08] bg-[#0B0E17] p-1">
@@ -180,7 +187,7 @@ export function EpisodesDirectoryPage() {
                 key={layer}
                 type="button"
                 onClick={() => setLayerFilter(layer)}
-                className={`rounded px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`sci-chip rounded px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 ${
                   layerFilter === layer
                     ? 'bg-[#3B82F6] text-white'
                     : 'text-slate-400 hover:text-white'
@@ -193,23 +200,79 @@ export function EpisodesDirectoryPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleComponents.map((comp) => (
-            <div
-              key={comp.id}
-              className="rounded-lg border border-white/[0.08] bg-[#0B0E17] p-4 space-y-2"
-            >
-              <div className="flex items-center justify-between text-xs text-slate-400">
-                <span className="font-mono text-[#38BDF8]">{comp.number}</span>
-                <span className="font-mono text-[11px] text-slate-500">{comp.layer}</span>
+          {visibleComponents.map((comp) => {
+            const active = selectedCompId === comp.id;
+            return (
+              <button
+                key={comp.id}
+                type="button"
+                onClick={() => setSelectedCompId(comp.id)}
+                className={`sci-panel rounded-lg border p-4 space-y-2 text-left ${
+                  active
+                    ? 'border-[#38BDF8]/70 bg-[#0D1322] shadow-[0_0_24px_rgba(56,189,248,0.14)]'
+                    : 'border-white/[0.08] bg-[#0B0E17]'
+                }`}
+              >
+                <div className="flex items-center justify-between text-xs text-slate-400">
+                  <span className="font-mono text-[#38BDF8]">{comp.number}</span>
+                  <span className="font-mono text-[11px] text-slate-500">{comp.layer}</span>
+                </div>
+                <h3 className="font-display text-sm font-semibold text-white">
+                  {comp.name}
+                </h3>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  {comp.description}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+
+        {(() => {
+          const activeComp =
+            universalEngineComponents.find((c) => c.id === selectedCompId) ??
+            universalEngineComponents[0];
+          if (!activeComp) return null;
+          return (
+            <div className="mt-4 rounded-lg border border-[#38BDF8]/30 bg-[#07090E] p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#38BDF8]">
+                  Active Engine Module · {activeComp.number} ({activeComp.layer} Layer)
+                </p>
+                <p className="text-sm font-medium text-white">{activeComp.name}</p>
+                <p className="text-xs text-slate-300">{activeComp.description}</p>
               </div>
-              <h3 className="font-display text-sm font-semibold text-white">
-                {comp.name}
-              </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                {comp.description}
-              </p>
+              <Link
+                to={`/data-generator?topic=${encodeURIComponent(activeComp.name)}`}
+                className="sci-btn inline-flex items-center gap-1.5 rounded-md border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3.5 py-2 text-xs font-medium text-[#38BDF8] hover:text-white whitespace-nowrap shrink-0"
+              >
+                <span>Synthesize Tasks with Module</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
-          ))}
+          );
+        })()}
+
+        <div className="mt-6 rounded-lg border border-white/[0.08] bg-[#0B0E17] p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-sm font-semibold text-white">
+              Expanded Supported Domain Coverage
+            </h3>
+            <span className="font-mono text-[11px] text-[#38BDF8]">
+              Click any domain to generate synthetic tasks →
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {expandedSupportedDomains.map((dom) => (
+              <Link
+                key={dom}
+                to={`/data-generator?topic=${encodeURIComponent(dom)}`}
+                className="sci-chip rounded border border-white/[0.08] bg-[#07090E] px-3 py-1.5 text-xs text-slate-300 hover:text-white"
+              >
+                {dom}
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -235,10 +298,10 @@ export function EpisodesDirectoryPage() {
                 key={item.step}
                 type="button"
                 onClick={() => setSelectedAdaptiveStep(idx)}
-                className={`rounded border p-3 text-left transition-colors ${
+                className={`sci-panel rounded border p-3 text-left ${
                   selectedAdaptiveStep === idx
-                    ? 'border-[#38BDF8] bg-[#38BDF8]/10'
-                    : 'border-white/[0.08] bg-[#07090E] hover:border-white/20'
+                    ? 'border-[#38BDF8]/80 bg-[#38BDF8]/12 shadow-[0_0_20px_rgba(56,189,248,0.14)]'
+                    : 'border-white/[0.08] bg-[#07090E]'
                 }`}
               >
                 <span className="font-mono text-[11px] text-[#38BDF8]">{item.step}</span>
@@ -262,31 +325,48 @@ export function EpisodesDirectoryPage() {
               <h3 className="font-display text-lg font-semibold text-white">
                 Planned Difficulty Progression
               </h3>
-              <span className="font-mono text-[11px] text-slate-400">
-                Flexible Curriculum Tiers
+              <span className="font-mono text-[11px] text-[#38BDF8]">
+                Click tier to preview
               </span>
             </div>
             <div className="space-y-2.5">
-              {standardDifficultyLevels.map((lvl) => (
-                <div
-                  key={lvl.id}
-                  className="flex items-center justify-between rounded border border-white/[0.06] bg-[#07090E] px-4 py-2.5 text-sm"
-                >
-                  <div>
-                    <span className="font-mono text-xs text-[#38BDF8] mr-3">
-                      Level {lvl.level}
+              {standardDifficultyLevels.map((lvl, idx) => {
+                const active = idx === selectedDifficultyIdx;
+                return (
+                  <button
+                    key={lvl.id}
+                    type="button"
+                    onClick={() => setSelectedDifficultyIdx(idx)}
+                    className={`sci-chip w-full flex items-center justify-between rounded border px-4 py-2.5 text-sm text-left ${
+                      active
+                        ? 'border-[#38BDF8]/70 bg-[#38BDF8]/10'
+                        : 'border-white/[0.06] bg-[#07090E]'
+                    }`}
+                  >
+                    <div>
+                      <span className="font-mono text-xs text-[#38BDF8] mr-3">
+                        Level {lvl.level}
+                      </span>
+                      <span className="font-medium text-white">{lvl.name}</span>
+                    </div>
+                    <span className="text-xs text-slate-400 text-right ml-4">
+                      {lvl.description}
                     </span>
-                    <span className="font-medium text-white">{lvl.name}</span>
-                  </div>
-                  <span className="text-xs text-slate-400 text-right ml-4">
-                    {lvl.description}
-                  </span>
-                </div>
-              ))}
+                  </button>
+                );
+              })}
             </div>
+            {standardDifficultyLevels[selectedDifficultyIdx] && (
+              <div className="mt-3 rounded border border-white/[0.06] bg-[#07090E] px-4 py-2.5 text-xs text-slate-300">
+                <span className="font-mono text-[#38BDF8] mr-2">
+                  Selected Tier {standardDifficultyLevels[selectedDifficultyIdx].level}:
+                </span>
+                {standardDifficultyLevels[selectedDifficultyIdx].description} Tasks scale dynamically via adaptive curriculum feedback.
+              </div>
+            )}
           </div>
 
-          <div className="lg:col-span-5 rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6 flex flex-col justify-between">
+          <div className="lg:col-span-5 sci-panel rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6 flex flex-col justify-between">
             <div className="space-y-3">
               <span className="font-mono text-xs text-[#38BDF8]">
                 Environment Interconnection &amp; Training Integration
@@ -300,12 +380,13 @@ export function EpisodesDirectoryPage() {
               </p>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 {roboticsInterconnectionDomains.map((dom) => (
-                  <div
+                  <Link
                     key={dom}
-                    className="rounded border border-white/[0.06] bg-[#07090E] px-3 py-2 text-xs text-slate-200"
+                    to="/domains"
+                    className="sci-chip rounded border border-white/[0.06] bg-[#07090E] px-3 py-2 text-xs text-slate-200 hover:text-white"
                   >
                     {dom}
-                  </div>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -313,7 +394,7 @@ export function EpisodesDirectoryPage() {
             <div className="mt-5 border-t border-white/[0.06] pt-4">
               <Link
                 to="/research/training"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#38BDF8] hover:text-white"
+                className="sci-btn inline-flex items-center gap-1.5 rounded border border-white/[0.1] bg-[#07090E] px-3.5 py-2 text-xs font-medium text-[#38BDF8] hover:text-white"
               >
                 <span>See how validated trajectories integrate into model training</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -357,7 +438,7 @@ export function EpisodesDirectoryPage() {
               setFamilyFilter('all');
               setPage(1);
             }}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+            className={`sci-chip rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
               familyFilter === 'all'
                 ? 'bg-[#3B82F6] text-white'
                 : 'text-slate-400 hover:text-white'
@@ -373,7 +454,7 @@ export function EpisodesDirectoryPage() {
                 setFamilyFilter(fam.slug);
                 setPage(1);
               }}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              className={`sci-chip rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
                 familyFilter === fam.slug
                   ? 'bg-[#3B82F6] text-white'
                   : 'text-slate-400 hover:text-white'
@@ -389,7 +470,7 @@ export function EpisodesDirectoryPage() {
             <Link
               key={ep.id}
               to={`/episodes/${ep.slug}`}
-              className="group flex flex-col justify-between rounded-lg border border-white/[0.08] bg-[#0B0E17] p-5 transition-colors hover:border-[#3B82F6]/60"
+              className="sci-panel group flex flex-col justify-between rounded-lg border border-white/[0.08] bg-[#0B0E17] p-5"
             >
               <div>
                 <div className="flex items-center gap-2 text-xs text-slate-400">
@@ -397,7 +478,7 @@ export function EpisodesDirectoryPage() {
                   <span aria-hidden="true">·</span>
                   <span className="truncate">{ep.seriesName}</span>
                 </div>
-                <h3 className="mt-2 font-display text-base font-semibold text-white group-hover:text-[#38BDF8]">
+                <h3 className="mt-2 font-display text-base font-semibold text-white group-hover:text-[#38BDF8] transition-colors">
                   {ep.name}
                 </h3>
                 <p className="mt-1.5 text-xs text-slate-400 line-clamp-2 leading-relaxed">
@@ -408,7 +489,9 @@ export function EpisodesDirectoryPage() {
                 <span className="font-mono tabular-nums">
                   {ep.learningObjectives.length} objectives
                 </span>
-                <span className="text-slate-300 group-hover:text-white">Open →</span>
+                <span className="text-slate-300 group-hover:text-[#38BDF8] group-hover:translate-x-0.5 transition-all">
+                  Open →
+                </span>
               </div>
             </Link>
           ))}
@@ -425,7 +508,7 @@ export function EpisodesDirectoryPage() {
                 type="button"
                 disabled={currentPage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="rounded border border-white/[0.12] px-3 py-1.5 text-xs text-slate-200 disabled:opacity-40 hover:border-white/30"
+                className="sci-btn rounded border border-white/[0.12] px-3 py-1.5 text-xs text-slate-200 disabled:opacity-40"
               >
                 Previous
               </button>
@@ -433,7 +516,7 @@ export function EpisodesDirectoryPage() {
                 type="button"
                 disabled={currentPage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="rounded border border-white/[0.12] px-3 py-1.5 text-xs text-slate-200 disabled:opacity-40 hover:border-white/30"
+                className="sci-btn rounded border border-white/[0.12] px-3 py-1.5 text-xs text-slate-200 disabled:opacity-40"
               >
                 Next
               </button>

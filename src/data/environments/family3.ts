@@ -19,6 +19,8 @@ export const family3Series: EnvironmentSeries[] = [
       'ep-f3-compiler-graph',
       'ep-f3-distributed-model-eng',
       'ep-f3-numerical-precision',
+      'ep-f3-speculative-decoding-engine',
+      'ep-f3-edge-quantized-runtime',
     ],
   },
 ];
@@ -224,6 +226,66 @@ export const family3Episodes: Episode[] = [
       'Balancing compute throughput against numerical accuracy across precision formats',
     ],
     relatedEpisodeIds: ['ep-f3-memory-architecture', 'ep-f3-kernel-optimization', 'ep-f1-linear-algebra'],
+    relatedEnvironmentIds: ['series-inside-the-machine'],
+  },
+  {
+    id: 'ep-f3-speculative-decoding-engine',
+    slug: 'speculative-decoding-and-continuous-kv-cache-paging',
+    number: '07',
+    name: 'Speculative Decoding & Continuous KV-Cache Paging',
+    familyId: 'fam-03',
+    familySlug: 'low-level-engineering',
+    seriesId: 'series-inside-the-machine',
+    seriesName: 'Inside the Machine',
+    description:
+      'Implementing continuous batching schedulers, block-table paged attention allocators, and lossless tree-based speculative token verification.',
+    objective:
+      'Slash decode tail latency and boost GPU arithmetic intensity without altering target model sampling distributions.',
+    learningObjectives: [
+      'Implement virtualized KV-cache block tables with copy-on-write prefix sharing.',
+      'Construct parallel tree-attention verification masks for multi-draft speculative steps.',
+      'Balance draft depth against target verifier compute under dynamic batch concurrency.',
+    ],
+    technicalCapabilities: [
+      'Paged KV-cache memory management',
+      'Lossless speculative tree verification',
+      'Continuous batching SLA scheduling',
+    ],
+    expectedCompetencies: [
+      'Delivering verifiable tokens-per-second gains with mathematically identical sampling output',
+    ],
+    finalChallenge:
+      'Engineer a custom paged speculative decoder achieving 2.2x+ decode speedup on bursty multi-tenant traffic with zero output distribution drift.',
+    relatedEpisodeIds: ['ep-f3-memory-architecture', 'ep-f3-kernel-optimization'],
+    relatedEnvironmentIds: ['series-inside-the-machine'],
+  },
+  {
+    id: 'ep-f3-edge-quantized-runtime',
+    slug: 'edge-and-embedded-npu-runtime-compilation',
+    number: '08',
+    name: 'Edge & Embedded NPU Runtime Compilation',
+    familyId: 'fam-03',
+    familySlug: 'low-level-engineering',
+    seriesId: 'series-inside-the-machine',
+    seriesName: 'Inside the Machine',
+    description:
+      'Lowering compact transformers and multimodal encoders onto constrained edge NPUs using INT4/INT2 kernels, SRAM scratchpad tiling, and thermal budgeting.',
+    objective:
+      'Deploy private, real-time on-device intelligence inside strict RAM, energy, and thermal limits without cloud round-trips.',
+    learningObjectives: [
+      'Tile matrix operators to fit inside tiny on-chip SRAM scratchpads without DRAM thrashing.',
+      'Fuse dequantization directly inside weight-only INT4/INT2 GEMV kernels.',
+      'Profile sustained latency and battery thermal throttling across edge accelerators.',
+    ],
+    technicalCapabilities: [
+      'On-chip SRAM scratchpad tiling',
+      'Fused sub-byte dequantization kernels',
+      'Edge power & thermal envelope profiling',
+    ],
+    expectedCompetencies: [
+      'Compiling sub-100ms on-device multimodal runtimes under strict memory ceilings',
+    ],
+    relatedEpisodeIds: ['ep-f3-numerical-precision', 'ep-f3-compiler-graph'],
     relatedEnvironmentIds: ['series-inside-the-machine'],
   },
 ];

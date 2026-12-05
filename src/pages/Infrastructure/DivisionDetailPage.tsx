@@ -72,7 +72,7 @@ export function DivisionDetailPage() {
             <Link
               key={d.id}
               to={`/infrastructure/${d.slug}`}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              className={`sci-chip rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
                 d.slug === division.slug
                   ? 'bg-[#3B82F6] text-white'
                   : 'border border-white/[0.08] bg-[#0B0E17] text-slate-400 hover:text-white'
@@ -86,24 +86,34 @@ export function DivisionDetailPage() {
 
       {/* Capabilities & Tools */}
       <section className="py-10 border-b border-white/[0.08]">
-        <h2 className="font-display text-xl font-bold text-white">
-          Engineering &amp; Research Capabilities
-        </h2>
-        <p className="mt-1 text-sm text-slate-400">
-          Every tool and methodology defined under {division.name}.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-xl font-bold text-white">
+              Engineering &amp; Research Capabilities
+            </h2>
+            <p className="mt-1 text-sm text-slate-400">
+              Every tool and methodology defined under {division.name}. Click any capability to synthesize domain tasks.
+            </p>
+          </div>
+        </div>
 
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {division.features.map((feat, idx) => (
-            <div
+            <Link
               key={feat}
-              className="flex items-center gap-3 rounded-lg border border-white/[0.08] bg-[#0B0E17] p-4"
+              to={`/data-generator?topic=${encodeURIComponent(`${division.name}: ${feat}`)}`}
+              className="sci-panel group flex items-center justify-between gap-3 rounded-lg border border-white/[0.08] bg-[#0B0E17] p-4"
             >
-              <span className="font-mono text-xs text-[#38BDF8] tabular-nums">
-                {String(idx + 1).padStart(2, '0')}
-              </span>
-              <span className="text-sm font-medium text-white">{feat}</span>
-            </div>
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-xs text-[#38BDF8] tabular-nums">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span className="text-sm font-medium text-white group-hover:text-[#38BDF8] transition-colors">
+                  {feat}
+                </span>
+              </div>
+              <ArrowRight className="h-3.5 w-3.5 text-slate-500 group-hover:text-[#38BDF8] group-hover:translate-x-0.5 transition-all shrink-0" />
+            </Link>
           ))}
         </div>
       </section>
@@ -122,12 +132,12 @@ export function DivisionDetailPage() {
                 <Link
                   key={u.id}
                   to={`/infrastructure/${u.slug}`}
-                  className="flex items-center justify-between rounded border border-white/[0.06] bg-[#07090E] px-3.5 py-2.5 text-xs text-slate-200 hover:border-[#3B82F6]"
+                  className="sci-chip group flex items-center justify-between rounded border border-white/[0.06] bg-[#07090E] px-3.5 py-2.5 text-xs text-slate-200 hover:text-white"
                 >
                   <span>
                     {u.number}. {u.name}
                   </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-slate-500" />
+                  <ArrowRight className="h-3.5 w-3.5 text-slate-500 group-hover:text-[#38BDF8] transition-colors" />
                 </Link>
               ))}
             </div>
@@ -148,12 +158,12 @@ export function DivisionDetailPage() {
                 <Link
                   key={d.id}
                   to={`/infrastructure/${d.slug}`}
-                  className="flex items-center justify-between rounded border border-white/[0.06] bg-[#07090E] px-3.5 py-2.5 text-xs text-slate-200 hover:border-[#3B82F6]"
+                  className="sci-chip group flex items-center justify-between rounded border border-white/[0.06] bg-[#07090E] px-3.5 py-2.5 text-xs text-slate-200 hover:text-white"
                 >
                   <span>
                     {d.number}. {d.name}
                   </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-slate-500" />
+                  <ArrowRight className="h-3.5 w-3.5 text-slate-500 group-hover:text-[#38BDF8] transition-colors" />
                 </Link>
               ))}
             </div>
@@ -169,7 +179,7 @@ export function DivisionDetailPage() {
               <Link
                 key={agent.id}
                 to={`/agentic-ai#${agent.slug}`}
-                className="block rounded border border-white/[0.06] bg-[#07090E] p-3 hover:border-[#3B82F6]"
+                className="sci-chip block rounded border border-white/[0.06] bg-[#07090E] p-3"
               >
                 <p className="text-xs font-semibold text-white">
                   {agent.code}. {agent.name}

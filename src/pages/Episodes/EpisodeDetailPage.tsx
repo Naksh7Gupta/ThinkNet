@@ -16,6 +16,7 @@ export function EpisodeDetailPage() {
   const { episodeSlug } = useParams<{ episodeSlug: string }>();
   const episode = getEpisodeBySlug(episodeSlug ?? '');
   const [selectedLevel, setSelectedLevel] = useState<number>(1);
+  const [selectedObjectiveIdx, setSelectedObjectiveIdx] = useState<number>(0);
 
   if (!episode) {
     return (
@@ -56,7 +57,7 @@ export function EpisodeDetailPage() {
       <Breadcrumb
         items={[
           { label: 'Home', to: '/' },
-          { label: 'Environments', to: '/environments' },
+          { label: 'Series & Environments', to: '/environments' },
           ...(family
             ? [{ label: family.shortName, to: `/environments/${family.slug}` }]
             : []),
@@ -106,23 +107,31 @@ export function EpisodeDetailPage() {
             </p>
           </div>
 
-          <div className="mt-5">
+          <div className="mt-5 flex flex-wrap gap-3">
             <Link
               to={`/data-generator?episode=${episode.slug}`}
-              className="inline-flex items-center gap-2 rounded-md border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-4 py-2 text-xs font-medium text-white hover:bg-[#38BDF8]/20"
+              className="sci-btn inline-flex items-center gap-2 rounded-md border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-4 py-2 text-xs font-medium text-white hover:bg-[#38BDF8]/20"
             >
               <Database className="h-3.5 w-3.5 text-[#38BDF8]" />
               <span>Generate Training Data for This Episode</span>
             </Link>
+            <Link
+              to="/episodes"
+              className="sci-btn inline-flex items-center gap-2 rounded-md border border-white/[0.12] bg-[#0B0E17] px-4 py-2 text-xs font-medium text-slate-200 hover:text-white"
+            >
+              <span>All Episodes</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </div>
 
-        <div className="lg:col-span-4 overflow-hidden rounded-lg border border-white/[0.08]">
+        <div className="lg:col-span-4 sci-panel overflow-hidden rounded-lg border border-white/[0.08]">
           <ResearchImage
             src={familyVisual.src}
             alt={familyVisual.alt}
             caption={familyVisual.caption}
             aspectClass="aspect-[4/3] lg:h-full"
+            interactive
           />
         </div>
       </header>
@@ -151,10 +160,10 @@ export function EpisodeDetailPage() {
                 key={tier.id}
                 type="button"
                 onClick={() => setSelectedLevel(tier.level)}
-                className={`rounded-md border p-4 text-left transition-colors ${
+                className={`sci-panel rounded-md border p-4 text-left ${
                   active
-                    ? 'border-[#3B82F6] bg-[#3B82F6]/12'
-                    : 'border-white/[0.08] bg-[#0B0E17] hover:border-white/20'
+                    ? 'border-[#38BDF8]/80 bg-[#3B82F6]/15 shadow-[0_0_24px_rgba(56,189,248,0.14)]'
+                    : 'border-white/[0.08] bg-[#0B0E17]'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs">
@@ -195,17 +204,27 @@ export function EpisodeDetailPage() {
             Targeted knowledge and operational behaviors defined for this episode.
           </p>
           <ul className="mt-5 space-y-2.5">
-            {episode.learningObjectives.map((obj, i) => (
-              <li
-                key={obj}
-                className="flex items-start gap-3 rounded border border-white/[0.05] bg-[#07090E] px-3.5 py-2.5 text-sm text-slate-200"
-              >
-                <span className="font-mono text-xs text-[#38BDF8] mt-0.5 tabular-nums">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span>{obj}</span>
-              </li>
-            ))}
+            {episode.learningObjectives.map((obj, i) => {
+              const active = selectedObjectiveIdx === i;
+              return (
+                <li key={obj}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedObjectiveIdx(i)}
+                    className={`sci-chip w-full flex items-start gap-3 rounded border px-3.5 py-2.5 text-sm text-left ${
+                      active
+                        ? 'border-[#38BDF8]/60 bg-[#38BDF8]/10 text-white'
+                        : 'border-white/[0.05] bg-[#07090E] text-slate-200'
+                    }`}
+                  >
+                    <span className="font-mono text-xs text-[#38BDF8] mt-0.5 tabular-nums">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className="flex-1">{obj}</span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </div>
 
@@ -253,6 +272,62 @@ export function EpisodeDetailPage() {
         </div>
       </section>
 
+      {(episode.inputModalities ||
+        episode.expectedOutputs ||
+        episode.constraints ||
+        episode.rewardSignals) && (
+        <section className="py-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 border-b border-white/[0.08]">
+          {episode.inputModalities && (
+            <div className="rounded-lg border border-white/[0.08] bg-[#0B0E17] p-5 space-y-2.5">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#38BDF8]">
+                Input Modalities
+              </p>
+              <ul className="space-y-1.5 text-xs text-slate-200">
+                {episode.inputModalities.map((m) => (
+                  <li key={m}>· {m}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {episode.expectedOutputs && (
+            <div className="rounded-lg border border-white/[0.08] bg-[#0B0E17] p-5 space-y-2.5">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#38BDF8]">
+                Expected Outputs
+              </p>
+              <ul className="space-y-1.5 text-xs text-slate-200">
+                {episode.expectedOutputs.map((o) => (
+                  <li key={o}>· {o}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {episode.constraints && (
+            <div className="rounded-lg border border-white/[0.08] bg-[#0B0E17] p-5 space-y-2.5">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                Environment Constraints
+              </p>
+              <ul className="space-y-1.5 text-xs text-slate-300">
+                {episode.constraints.map((c) => (
+                  <li key={c}>· {c}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {episode.rewardSignals && (
+            <div className="rounded-lg border border-white/[0.08] bg-[#0B0E17] p-5 space-y-2.5">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                Reward &amp; Feedback Signals
+              </p>
+              <ul className="space-y-1.5 text-xs text-slate-300">
+                {episode.rewardSignals.map((r) => (
+                  <li key={r}>· {r}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Special Sections / Final Challenge / Future Expansion */}
       <section className="py-10 space-y-6 border-b border-white/[0.08]">
         {/* Cross-Environment Challenge Steps */}
@@ -268,12 +343,13 @@ export function EpisodeDetailPage() {
             )}
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
               {episode.crossEnvironmentSteps.map((step) => (
-                <div
+                <Link
                   key={step}
-                  className="rounded border border-white/[0.08] bg-[#07090E] px-3.5 py-3 text-xs text-slate-200"
+                  to={`/data-generator?episode=${episode.slug}&topic=${encodeURIComponent(step)}`}
+                  className="sci-chip rounded border border-white/[0.08] bg-[#07090E] px-3.5 py-3 text-xs text-slate-200 hover:text-white"
                 >
                   {step}
-                </div>
+                </Link>
               ))}
             </div>
           </div>
@@ -290,12 +366,13 @@ export function EpisodeDetailPage() {
             </p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {episode.simulatedCompanyRoles.map((role) => (
-                <div
+                <Link
                   key={role}
-                  className="rounded border border-white/[0.08] bg-[#07090E] p-3 text-center text-xs font-medium text-white"
+                  to="/agentic-ai"
+                  className="sci-chip rounded border border-white/[0.08] bg-[#07090E] p-3 text-center text-xs font-medium text-white"
                 >
                   {role}
-                </div>
+                </Link>
               ))}
             </div>
           </div>
@@ -369,13 +446,13 @@ export function EpisodeDetailPage() {
               <Link
                 key={rel.id}
                 to={`/episodes/${rel.slug}`}
-                className="group rounded-lg border border-white/[0.08] bg-[#0B0E17] p-4 transition-colors hover:border-[#3B82F6]/60"
+                className="sci-panel group rounded-lg border border-white/[0.08] bg-[#0B0E17] p-4"
               >
                 <div className="flex items-center justify-between text-xs text-slate-400">
                   <span className="font-mono text-[#38BDF8]">Episode {rel.number}</span>
                   <span>{rel.seriesName}</span>
                 </div>
-                <p className="mt-1.5 font-display text-sm font-semibold text-white group-hover:text-[#38BDF8]">
+                <p className="mt-1.5 font-display text-sm font-semibold text-white group-hover:text-[#38BDF8] transition-colors">
                   {rel.name}
                 </p>
               </Link>
@@ -385,20 +462,20 @@ export function EpisodeDetailPage() {
 
         <div className="lg:col-span-4 space-y-4">
           <h2 className="font-display text-lg font-semibold text-white">
-            Related Environments
+            Execution &amp; Related Environments
           </h2>
           <div className="space-y-2.5">
             {relatedEnvironments.map((env) => (
               <Link
                 key={env.id}
                 to={`/environments/${env.familySlug}#${env.slug}`}
-                className="flex items-center justify-between rounded-lg border border-white/[0.08] bg-[#0B0E17] p-4 text-sm text-white hover:border-[#3B82F6]/60"
+                className="sci-panel group flex items-center justify-between rounded-lg border border-white/[0.08] bg-[#0B0E17] p-4 text-sm text-white"
               >
                 <div>
-                  <p className="font-medium">{env.name}</p>
+                  <p className="font-medium group-hover:text-[#38BDF8] transition-colors">{env.name}</p>
                   <p className="text-xs text-slate-400 mt-0.5">{env.code}</p>
                 </div>
-                <ArrowRight className="h-4 w-4 text-slate-400" />
+                <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-[#38BDF8] group-hover:translate-x-0.5 transition-all" />
               </Link>
             ))}
           </div>

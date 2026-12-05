@@ -11,11 +11,16 @@ import {
   getFamilyStats,
   getSeriesByFamilySlug,
 } from '../../data/environments';
+import {
+  mieCrossModalExamples,
+  mieEvaluationDimensions,
+} from '../../data/environments/family6_mie';
 
 export function FamilyDetailPage() {
   const { familySlug } = useParams<{ familySlug: string }>();
   const family = getFamilyBySlug(familySlug ?? '');
   const [selectedSeriesId, setSelectedSeriesId] = useState<string>('all');
+  const [selectedMieDimIdx, setSelectedMieDimIdx] = useState<number>(0);
 
   useEffect(() => {
     setSelectedSeriesId('all');
@@ -93,12 +98,13 @@ export function FamilyDetailPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 overflow-hidden rounded-lg border border-white/[0.08]">
+          <div className="lg:col-span-5 sci-panel overflow-hidden rounded-lg border border-white/[0.08]">
             <ResearchImage
               src={familyVisual.src}
               alt={familyVisual.alt}
               caption={familyVisual.caption}
               aspectClass="aspect-[4/3] lg:h-full"
+              interactive
             />
           </div>
         </div>
@@ -109,7 +115,7 @@ export function FamilyDetailPage() {
             <Link
               key={fam.id}
               to={`/environments/${fam.slug}`}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              className={`sci-chip rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
                 fam.slug === family.slug
                   ? 'bg-[#3B82F6] text-white'
                   : 'border border-white/[0.08] bg-[#0B0E17] text-slate-400 hover:text-white'
@@ -121,13 +127,125 @@ export function FamilyDetailPage() {
         </div>
       </div>
 
+      {/* MMTE + MIE Convergence & MIE Evaluation Dimensions */}
+      {family.slug === 'multilingual-intelligence' && (
+        <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-7 rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-lg font-semibold text-white">
+                Nine MIE Evaluation Dimensions
+              </h2>
+              <span className="font-mono text-xs text-[#38BDF8]">Click dimension to inspect</span>
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {mieEvaluationDimensions.map((dim, idx) => {
+                const active = selectedMieDimIdx === idx;
+                return (
+                  <button
+                    key={dim.number}
+                    type="button"
+                    onClick={() => setSelectedMieDimIdx(idx)}
+                    className={`sci-panel rounded border p-3 space-y-1 text-left ${
+                      active
+                        ? 'border-[#38BDF8]/70 bg-[#0D1322] shadow-[0_0_20px_rgba(56,189,248,0.14)]'
+                        : 'border-white/[0.06] bg-[#07090E]'
+                    }`}
+                  >
+                    <span className="font-mono text-[11px] text-[#38BDF8]">{dim.number}</span>
+                    <p className="text-xs font-semibold text-white">{dim.name}</p>
+                    <p className="text-[11px] text-slate-400 leading-relaxed">{dim.focus}</p>
+                  </button>
+                );
+              })}
+            </div>
+            {mieEvaluationDimensions[selectedMieDimIdx] && (
+              <div className="rounded border border-[#38BDF8]/25 bg-[#07090E] p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-slate-300">
+                  <span className="font-mono text-[#38BDF8] mr-2">
+                    {mieEvaluationDimensions[selectedMieDimIdx].name}:
+                  </span>
+                  {mieEvaluationDimensions[selectedMieDimIdx].focus}
+                </span>
+                <Link
+                  to={`/data-generator?topic=${encodeURIComponent(
+                    mieEvaluationDimensions[selectedMieDimIdx].name
+                  )}`}
+                  className="font-mono text-[#38BDF8] hover:text-white"
+                >
+                  Synthesize Samples →
+                </Link>
+              </div>
+            )}
+          </div>
+
+          <div className="lg:col-span-5 sci-panel rounded-lg border border-[#38BDF8]/30 bg-[#0B0E17] p-6 flex flex-col justify-between space-y-4">
+            <div className="space-y-3">
+              <span className="font-mono text-xs text-[#38BDF8]">
+                MMTE + MIE = Multimodal Multilingual Intelligence
+              </span>
+              <h2 className="font-display text-lg font-semibold text-white">
+                Cross-Modal &amp; Cross-Lingual Pipelines
+              </h2>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                MIE connects directly with the Multimodal Training Environment so speech, vision,
+                and spatial reasoning operate fluidly across global languages.
+              </p>
+              <ul className="space-y-2 pt-1">
+                {mieCrossModalExamples.map((ex) => (
+                  <li key={ex}>
+                    <Link
+                      to={`/data-generator?topic=${encodeURIComponent(ex)}`}
+                      className="sci-chip block rounded border border-white/[0.06] bg-[#07090E] px-3 py-2 text-xs text-slate-200 font-mono hover:text-white"
+                    >
+                      {ex}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <Link
+              to="/environments/multimodal-training"
+              className="sci-btn inline-flex items-center gap-1.5 rounded border border-[#38BDF8]/30 bg-[#07090E] px-3.5 py-2 text-xs font-medium text-[#38BDF8] hover:text-white self-start"
+            >
+              <span>Inspect MMTE Multimodal Environment</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {family.slug === 'multimodal-training' && (
+        <section className="mt-8 sci-panel rounded-lg border border-[#38BDF8]/30 bg-[#0B0E17] p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1.5 max-w-3xl">
+            <span className="font-mono text-xs text-[#38BDF8]">
+              Universal Engine + Training Integration
+            </span>
+            <h2 className="font-display text-lg font-semibold text-white">
+              MMTE Generates Tasks &amp; Experiences — Not Isolated Content Tools
+            </h2>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Every MMTE episode defines input modalities, expected outputs, tools, constraints,
+              evaluation criteria, reward signals, and 5 difficulty levels—feeding SFT, DPO,
+              Distillation, RLVR, GRPO, and MIE Multimodal Multilingual Intelligence.
+            </p>
+          </div>
+          <Link
+            to="/environments/multilingual-intelligence"
+            className="sci-btn inline-flex items-center gap-2 rounded-md border border-white/[0.12] bg-[#07090E] px-4 py-2 text-xs font-medium text-white hover:border-[#38BDF8] whitespace-nowrap shrink-0"
+          >
+            <span>Bridge to MIE</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </section>
+      )}
+
       {/* Series Filter Bar (if > 1 series) */}
       {seriesList.length > 1 && (
         <div className="mt-8 flex flex-wrap items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#0B0E17] p-1.5">
           <button
             type="button"
             onClick={() => setSelectedSeriesId('all')}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+            className={`sci-chip rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
               selectedSeriesId === 'all'
                 ? 'bg-[#3B82F6] text-white'
                 : 'text-slate-400 hover:text-white'
@@ -140,7 +258,7 @@ export function FamilyDetailPage() {
               key={s.id}
               type="button"
               onClick={() => setSelectedSeriesId(s.id)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              className={`sci-chip rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
                 selectedSeriesId === s.id
                   ? 'bg-[#3B82F6] text-white'
                   : 'text-slate-400 hover:text-white'
@@ -202,10 +320,10 @@ export function FamilyDetailPage() {
                   <Link
                     key={ep.id}
                     to={`/episodes/${ep.slug}`}
-                    className={`group flex flex-col justify-between rounded-lg border p-5 transition-colors ${
+                    className={`sci-panel group flex flex-col justify-between rounded-lg border p-5 ${
                       ep.isSpecialEpisode || ep.isCrossEnvironment
-                        ? 'md:col-span-2 border-[#3B82F6]/40 bg-[#0D1322] hover:border-[#38BDF8]'
-                        : 'border-white/[0.08] bg-[#0B0E17] hover:border-[#3B82F6]/60'
+                        ? 'md:col-span-2 border-[#3B82F6]/40 bg-[#0D1322]'
+                        : 'border-white/[0.08] bg-[#0B0E17]'
                     }`}
                   >
                     <div className="space-y-3">

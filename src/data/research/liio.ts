@@ -21,18 +21,18 @@ export const liioCapabilities: LIIOCapability[] = [
       'Examines individual attention heads across layers to isolate induction, retrieval, syntactic, and long-context routing behaviors.',
     researchFocus:
       'Identify specialized heads versus redundant heads across MHA, MQA, GQA, and MLA variants.',
-    connectedSystems: ['Model Architecture Research', 'Long-Context Intelligence'],
+    connectedSystems: ['Model Architecture Research', 'Evaluation'],
   },
   {
     id: 'liio-03',
     number: '03',
-    name: 'Neuron and MLP Analyzer',
+    name: 'Neuron & MLP Analyzer',
     category: 'Attention & MLP',
     description:
       'Inspects feed-forward and Mixture-of-Experts MLP activations to map sparsity, dead neurons, and feature selectivity.',
     researchFocus:
       'Understand factual storage, nonlinear feature routing, and expert specialization in MoE models.',
-    connectedSystems: ['Model Architecture Research', 'Evaluation Infrastructure'],
+    connectedSystems: ['Model Architecture Research', 'AI Safety & Interpretability'],
   },
   {
     id: 'liio-04',
@@ -42,8 +42,8 @@ export const liioCapabilities: LIIOCapability[] = [
     description:
       'Renders layer-by-layer activation magnitudes, outlier distributions, and precision-sensitivity profiles across forward passes.',
     researchFocus:
-      'Locate activation spikes relevant to FP8/INT8 quantization stability and numerical precision engineering.',
-    connectedSystems: ['Inference Engineering', 'Low-Level Model Engineering'],
+      'Locate activation spikes relevant to FP8/INT8 quantization stability, refusal circuits, and numerical precision engineering.',
+    connectedSystems: ['Training Infrastructure', 'AI Safety & Interpretability'],
   },
   {
     id: 'liio-05',
@@ -53,8 +53,8 @@ export const liioCapabilities: LIIOCapability[] = [
     description:
       'Measures geometric properties, cosine similarity trajectories, linear separability, and subspace clustering of latent representations.',
     researchFocus:
-      'Track how semantic and reasoning concepts form and stabilize across depth and training checkpoints.',
-    connectedSystems: ['Research Infrastructure', 'Post-Training & Distillation'],
+      'Track how semantic, multimodal, multilingual, and reasoning concepts form and stabilize across depth and checkpoints.',
+    connectedSystems: ['Research Intelligence', 'Evaluation'],
   },
   {
     id: 'liio-06',
@@ -64,8 +64,8 @@ export const liioCapabilities: LIIOCapability[] = [
     description:
       'Traces per-token probability evolution, entropy, residual norms, and prediction shifts through every transformer block.',
     researchFocus:
-      'Diagnose where reasoning errors, hallucinations, or tool-call formatting failures originate at the token level.',
-    connectedSystems: ['Evaluation Infrastructure', 'Training Inspector Agent'],
+      'Diagnose where reasoning errors, hallucinations, safety failures, or tool-call formatting drift originate at the token level.',
+    connectedSystems: ['Evaluation', 'AI Safety & Interpretability'],
   },
   {
     id: 'liio-07',
@@ -76,7 +76,7 @@ export const liioCapabilities: LIIOCapability[] = [
       'Visualizes query-key attention matrices across short and 100K+ token contexts to inspect retrieval focus and sink behavior.',
     researchFocus:
       'Verify whether long-context models genuinely attend to distant evidence tokens rather than collapsing to recency bias.',
-    connectedSystems: ['Long-Context Intelligence', 'KV-Cache Optimization'],
+    connectedSystems: ['Evaluation', 'Model Architecture Research'],
   },
   {
     id: 'liio-08',
@@ -86,8 +86,8 @@ export const liioCapabilities: LIIOCapability[] = [
     description:
       'Compares hidden states between base models, post-trained checkpoints, or teacher-student pairs under identical prompts.',
     researchFocus:
-      'Support feature distillation and measure how SFT, DPO, GRPO, or RLVR alter internal representations.',
-    connectedSystems: ['Post-Training & Distillation', 'Evaluation Infrastructure'],
+      'Support feature distillation and measure how SFT, DPO, GRPO, RLVR, or safety alignment alter internal representations.',
+    connectedSystems: ['Training Infrastructure', 'AI Safety & Interpretability'],
   },
   {
     id: 'liio-09',
@@ -97,8 +97,8 @@ export const liioCapabilities: LIIOCapability[] = [
     description:
       'Records longitudinal trajectories of internal component behavior across training steps, curricula, and architectural iterations.',
     researchFocus:
-      'Correlate phase transitions in benchmark capabilities with measurable structural shifts inside the network.',
-    connectedSystems: ['Training Infrastructure', 'Model Research Agent'],
+      'Correlate phase transitions in benchmark capabilities and emergent risks with measurable structural shifts inside the network.',
+    connectedSystems: ['Training Infrastructure', 'Research Intelligence'],
   },
   {
     id: 'liio-10',
@@ -108,7 +108,35 @@ export const liioCapabilities: LIIOCapability[] = [
     description:
       'Connects interpretability observations directly to architectural interventions (dynamic depth, KV-cache policies, attention variants).',
     researchFocus:
-      'Determine whether proposed architectural modifications yield verifiable computational or capability improvements.',
-    connectedSystems: ['Model Architecture Research', 'Research Infrastructure'],
+      'Determine whether proposed architectural modifications yield verifiable computational, safety, or capability improvements.',
+    connectedSystems: ['Model Architecture Research', 'Research Intelligence'],
+  },
+];
+
+export const liioConnectedPillars = [
+  {
+    name: 'Model Architecture Research',
+    route: '/infrastructure/model-architecture-research',
+    detail: 'Links layer, head, and residual-stream measurements directly to dynamic depth and attention experiments.',
+  },
+  {
+    name: 'Training Infrastructure',
+    route: '/infrastructure/training-infrastructure',
+    detail: 'Tracks longitudinal activation and representation shifts across pretraining, SFT, RLVR, and distillation checkpoints.',
+  },
+  {
+    name: 'Evaluation',
+    route: '/research/evaluation',
+    detail: 'Explains why capability regressions, calibration drift, or long-context misses occur on benchmark tasks.',
+  },
+  {
+    name: 'Research Intelligence',
+    route: '/research',
+    detail: 'Converts internal mechanistic observations into falsifiable hypotheses inside the Research Register.',
+  },
+  {
+    name: 'AI Safety & Interpretability',
+    route: '/safety',
+    detail: 'Connects mechanistic interpretability and behavior tracing directly to red teaming, deception detection, and assurance.',
   },
 ];

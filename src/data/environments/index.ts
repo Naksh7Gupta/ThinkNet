@@ -3,6 +3,8 @@ import { family1Episodes, family1Series } from './family1';
 import { family2Episodes, family2Series } from './family2';
 import { family3Episodes, family3Series } from './family3';
 import { family4Episodes, family4Series } from './family4';
+import { family5Episodes, family5Series } from './family5_mmte';
+import { family6Episodes, family6Series } from './family6_mie';
 
 export const environmentFamilies: EnvironmentFamily[] = [
   {
@@ -55,11 +57,41 @@ export const environmentFamilies: EnvironmentFamily[] = [
     shortName: 'Agentic & Generative AI',
     tagline: 'Build, operate, coordinate and develop intelligent AI systems.',
     objective:
-      'Train models across autonomous planning, tool use, computer use, generative media synthesis, multi-agent communication, and simulated AI company operations.',
+      'Train models across autonomous planning, tool use, computer use, generative media synthesis, multi-agent communication, skill-attached LLM execution, and simulated AI company operations.',
     description:
-      'Organized into three series under From Generation to Autonomy: Agentic AI (01–10), Generative AI (11–18), and Advanced Agentic Research (19–25) plus the Special Episode: Build Your Own AI Company.',
+      'Organized into four series: Agentic AI (01–10), Generative AI (11–18), Advanced Agentic Research (19–26 & Special Episode: Build Your Own AI Company), and Work With Skills (27–34) for LLMs operating with attached skills.',
     seriesIds: family4Series.map((s) => s.id),
     accentColor: '#818CF8',
+  },
+  {
+    id: 'fam-05',
+    number: '05',
+    slug: 'multimodal-training',
+    name: 'Multimodal Training Environment (MMTE)',
+    shortName: 'MMTE Multimodal',
+    tagline: 'Develop and evaluate models natively across vision, audio, video, 3D, and physical worlds.',
+    objective:
+      'Integrate multimodal perception, cross-modal alignment/retrieval, 3D spatial reasoning, and world understanding directly with SFT, DPO, RLVR/GRPO, Distillation, and Synthetic Data.',
+    description:
+      'Thirteen dedicated multimodal episode families spanning Text↔Image, Image, Audio & Speech, Video, Cross-Modal Alignment & Retrieval, 3D Spatial Understanding, 4D Rigging, Multimodal Reasoning, Instruction Following, and World Understanding.',
+    seriesIds: family5Series.map((s) => s.id),
+    accentColor: '#06B6D4',
+    badgeNote: 'MMTE Expansion',
+  },
+  {
+    id: 'fam-06',
+    number: '06',
+    slug: 'multilingual-intelligence',
+    name: 'Multilingual Intelligence Environment (MIE)',
+    shortName: 'MIE Multilingual',
+    tagline: 'Reason, communicate, and transfer intelligence across scripts, dialects, and cultures.',
+    objective:
+      'Advance beyond surface translation into cross-lingual reasoning, code-switching, low-resource adaptation, dialect understanding, and MMTE + MIE Multimodal Multilingual Intelligence.',
+    description:
+      'Fifteen multilingual episode families integrated with MMTE for unified speech-and-text cross-lingual pipelines (such as Hindi Speech → Language Understanding → English Response) evaluated across 9 formal dimensions.',
+    seriesIds: family6Series.map((s) => s.id),
+    accentColor: '#38BDF8',
+    badgeNote: 'MIE Expansion',
   },
 ];
 
@@ -68,6 +100,8 @@ export const allSeries: EnvironmentSeries[] = [
   ...family2Series,
   ...family3Series,
   ...family4Series,
+  ...family5Series,
+  ...family6Series,
 ];
 
 export const allEpisodes: Episode[] = [
@@ -75,6 +109,8 @@ export const allEpisodes: Episode[] = [
   ...family2Episodes,
   ...family3Episodes,
   ...family4Episodes,
+  ...family5Episodes,
+  ...family6Episodes,
 ];
 
 export function getFamilyBySlug(slug: string): EnvironmentFamily | undefined {

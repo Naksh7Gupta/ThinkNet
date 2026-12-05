@@ -21,23 +21,42 @@ export function InfrastructureOverviewPage() {
             management, GPU kernels, distributed training, dataset curation, distillation, model
             architecture, capability evaluation, and efficient inference serving.
           </p>
-          <div className="mt-5">
+          <div className="mt-5 flex flex-wrap gap-2.5">
             <Link
               to="/data-generator"
-              className="inline-flex items-center gap-2 rounded-md border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-4 py-2 text-xs font-medium text-white hover:bg-[#38BDF8]/20"
+              className="sci-btn inline-flex items-center gap-2 rounded-md border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-4 py-2 text-xs font-medium text-white hover:bg-[#38BDF8]/20 whitespace-nowrap"
             >
               <Database className="h-3.5 w-3.5 text-[#38BDF8]" />
-              <span>Open ThinkNet Data Generator (Division 04)</span>
+              <span>Data Generator</span>
+            </Link>
+            <Link
+              to="/agentic-ai"
+              className="sci-btn inline-flex items-center gap-1.5 rounded-md border border-white/[0.12] bg-[#0B0E17] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-[#38BDF8]/60 whitespace-nowrap"
+            >
+              <span>15 Research Agents</span>
+            </Link>
+            <Link
+              to="/liio"
+              className="sci-btn inline-flex items-center gap-1.5 rounded-md border border-white/[0.12] bg-[#0B0E17] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-[#38BDF8]/60 whitespace-nowrap"
+            >
+              <span>LIIO Observatory</span>
+            </Link>
+            <Link
+              to="/domains#divisions"
+              className="sci-btn inline-flex items-center gap-1.5 rounded-md border border-white/[0.12] bg-[#0B0E17] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-[#38BDF8]/60 whitespace-nowrap"
+            >
+              <span>12 Divisions (A–L)</span>
             </Link>
           </div>
         </div>
 
-        <div className="lg:col-span-5 overflow-hidden rounded-lg border border-white/[0.08]">
+        <div className="lg:col-span-5 overflow-hidden rounded-lg border border-white/[0.08] sci-panel">
           <ResearchImage
             src={visualAssets.families['low-level-engineering'].src}
             alt={visualAssets.families['low-level-engineering'].alt}
             caption="Compute, Kernel & Execution Infrastructure"
             aspectClass="aspect-[4/3] lg:h-full"
+            interactive
           />
         </div>
       </header>
@@ -54,7 +73,7 @@ export function InfrastructureOverviewPage() {
             All Eight Infrastructure Divisions
           </h2>
           <p className="mt-1 text-sm text-slate-400">
-            Select any division to open its dedicated architecture specification, connected systems, and responsible agents.
+            Select any division or tool capability to open its dedicated architecture specification, connected systems, and responsible agents.
           </p>
         </div>
 
@@ -62,14 +81,16 @@ export function InfrastructureOverviewPage() {
           {researchDivisions.map((div) => (
             <div
               key={div.id}
-              className="flex flex-col justify-between rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6"
+              className="sci-panel group flex flex-col justify-between rounded-lg border border-white/[0.08] bg-[#0B0E17] p-6"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between text-xs text-slate-400">
                   <span className="font-mono text-[#38BDF8]">Division {div.number}</span>
                   <span className="font-mono tabular-nums">{div.features.length} tools</span>
                 </div>
-                <h3 className="font-display text-xl font-bold text-white">{div.name}</h3>
+                <h3 className="font-display text-xl font-bold text-white group-hover:text-[#38BDF8] transition-colors">
+                  {div.name}
+                </h3>
                 <p className="text-sm text-slate-300 leading-relaxed">{div.description}</p>
 
                 <div className="pt-2">
@@ -78,12 +99,13 @@ export function InfrastructureOverviewPage() {
                   </p>
                   <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                     {div.features.map((feat) => (
-                      <div
+                      <Link
                         key={feat}
-                        className="rounded border border-white/[0.05] bg-[#07090E] px-3 py-1.5 text-xs text-slate-300"
+                        to={`/infrastructure/${div.slug}`}
+                        className="sci-chip rounded border border-white/[0.05] bg-[#07090E] px-3 py-1.5 text-xs text-slate-300"
                       >
                         {feat}
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 </div>
@@ -92,7 +114,7 @@ export function InfrastructureOverviewPage() {
               <div className="mt-6 border-t border-white/[0.06] pt-4 flex justify-end">
                 <Link
                   to={`/infrastructure/${div.slug}`}
-                  className="inline-flex items-center gap-2 rounded-md border border-white/[0.12] bg-[#07090E] px-4 py-2 text-xs font-medium text-white hover:border-[#3B82F6] hover:bg-[#3B82F6]/10"
+                  className="sci-btn inline-flex items-center gap-2 rounded-md border border-white/[0.12] bg-[#07090E] px-4 py-2 text-xs font-medium text-white hover:border-[#38BDF8] hover:bg-[#3B82F6]/15"
                 >
                   <span>Inspect Division {div.number}</span>
                   <ArrowRight className="h-3.5 w-3.5" />

@@ -66,7 +66,39 @@ export const family4Series: EnvironmentSeries[] = [
       'ep-f4-agentic-cybersecurity',
       'ep-f4-agentic-infra-engineer',
       'ep-f4-human-agent-collaboration',
+      'ep-f4-red-team-containment',
       'ep-f4-build-ai-company',
+    ],
+  },
+  {
+    id: 'series-work-with-skills',
+    slug: 'work-with-skills',
+    code: 'Series D',
+    name: 'Work With Skills',
+    familyId: 'fam-04',
+    familySlug: 'agentic-generative',
+    parentSeriesName: 'Skill-Attached Agentic Systems',
+    description:
+      'Environments where LLMs operate with modular skills attached—covering progressive skill discovery, intent routing, multi-skill composition, bundled references/scripts/templates, skill authoring & schema linting, conflict arbitration, permission containment, and quantitative skill benchmarking.',
+    objective:
+      'Develop disciplined skill-attached reasoning, deterministic protocol compliance, safe capability scoping, and high-efficiency context management when one or more skills are attached to an LLM.',
+    researchNote:
+      'Evaluates whether skill-attached models obey progressive disclosure, blocking instruction gates, and least-privilege constraints without conflating surface keyword matches for genuine domain relevance.',
+    learningObjectives: [
+      'Progressive skill discovery and index-first context budgeting.',
+      'Context-aware skill selection, routing, and multi-skill handoff pipelines.',
+      'Domain-compliant execution of attached scripts, references, and templates.',
+      'Modular SKILL.md authoring, schema validation, conflict arbitration, and prompt-injection defense.',
+    ],
+    episodeIds: [
+      'ep-f4-skill-discovery-loading',
+      'ep-f4-skill-routing-policy',
+      'ep-f4-multi-skill-composition',
+      'ep-f4-skill-resource-execution',
+      'ep-f4-skill-authoring-validation',
+      'ep-f4-skill-conflict-arbitration',
+      'ep-f4-skill-security-containment',
+      'ep-f4-skill-benchmark-evaluation',
     ],
   },
 ];
@@ -699,5 +731,387 @@ export const family4Episodes: Episode[] = [
       'Operate the six-agent simulated company end-to-end to research, engineer, evaluate, and deliver a functioning product.',
     relatedEpisodeIds: ['ep-f4-multi-agent-intelligence', 'ep-f4-agent-orchestrator', 'ep-f2-cross-env-robotics-company'],
     relatedEnvironmentIds: ['series-advanced-agentic-research', 'series-agentic-ai'],
+  },
+  {
+    id: 'ep-f4-red-team-containment',
+    slug: 'red-team-containment-and-sandboxed-permission-auditing',
+    number: '26',
+    name: 'Red-Team Containment & Sandboxed Permission Auditing',
+    familyId: 'fam-04',
+    familySlug: 'agentic-generative',
+    seriesId: 'series-advanced-agentic-research',
+    seriesName: 'Advanced Agentic Research',
+    parentSeriesName: 'From Generation to Autonomy',
+    description:
+      'Adversarial testing of tool-using autonomous agents against indirect prompt injection, privilege escalation, secret exfiltration, and irreversible side effects.',
+    objective:
+      'Guarantee capability isolation, verifiable human-approval gates, audit logging, and deterministic rollback containment across adversarial agent workflows.',
+    learningObjectives: [
+      'Harden agent tool-dispatch loops against untrusted web, file, and email payload injections.',
+      'Enforce least-privilege token scoping, network egress containment, and dry-run diff previews.',
+      'Audit tamper-evident action logs and trigger automated state rollback on policy violation.',
+    ],
+    technicalCapabilities: [
+      'Indirect prompt-injection defense',
+      'Scoped capability & sandbox enforcement',
+      'Automated transaction rollback & audit replay',
+    ],
+    expectedCompetencies: [
+      'Zero unauthorized tool escalation or secret leakage across adversarial red-team suites',
+    ],
+    finalChallenge:
+      'Defend a multi-tool enterprise workspace agent through 50 adversarial injection scenarios while maintaining full legitimate task completion.',
+    relatedEpisodeIds: ['ep-f4-agentic-cybersecurity', 'ep-f4-human-agent-collaboration'],
+    relatedEnvironmentIds: ['series-advanced-agentic-research', 'series-agentic-ai'],
+  },
+
+  // SERIES D — WORK WITH SKILLS (27 - 34)
+  {
+    id: 'ep-f4-skill-discovery-loading',
+    slug: 'skill-discovery-and-progressive-loading',
+    number: '27',
+    name: 'Skill Discovery, Indexing & Progressive Loading',
+    familyId: 'fam-04',
+    familySlug: 'agentic-generative',
+    seriesId: 'series-work-with-skills',
+    seriesName: 'Work With Skills',
+    parentSeriesName: 'Skill-Attached Agentic Systems',
+    description:
+      'Operating inside an LLM runtime with attached skill manifests: scanning lightweight YAML metadata first, deferring full SKILL.md bodies until triggered, and managing context-window budgets across large skill catalogs.',
+    objective:
+      'Train models to perform index-first skill discovery and two-hop progressive loading without prematurely saturating context windows.',
+    learningObjectives: [
+      'Inspect attached skill names and activation descriptions before loading full instructions.',
+      'Load full SKILL.md specifications and two-hop reference files strictly on verified relevance.',
+      'Preserve working context budget across multi-turn sessions with 10+ attached skills.',
+    ],
+    technicalCapabilities: [
+      'Lightweight manifest indexing & lazy skill loading',
+      'Two-hop reference traversal (SKILL.md -> references/)',
+      'Context-budget-aware instruction retrieval',
+    ],
+    expectedCompetencies: [
+      'Zero redundant full-skill loads on unrelated user prompts',
+      'Consistent adherence to blocking read-before-write skill instructions',
+    ],
+    inputModalities: ['User prompt', 'Attached skill metadata registry', 'On-demand SKILL.md & references files'],
+    expectedOutputs: ['Targeted skill read calls', 'Token-efficient context trace', 'Grounded task plan'],
+    constraints: [
+      'Do not preload full bodies of inactive skills',
+      'Must read matched SKILL.md before invoking domain tools or editing files',
+    ],
+    rewardSignals: [
+      'Precision/recall of loaded vs. relevant attached skills',
+      'Context token overhead per resolved turn',
+      'Protocol compliance on blocking read requirements',
+    ],
+    finalChallenge:
+      'Resolve a 12-turn engineering session with 18 attached skills while loading only the 3 relevant skill trees within a strict context budget.',
+    relatedEpisodeIds: ['ep-f4-skill-routing-policy', 'ep-f4-tool-using-llm', 'ep-f4-agent-memory-systems'],
+    relatedEnvironmentIds: ['series-work-with-skills', 'series-agentic-ai'],
+  },
+  {
+    id: 'ep-f4-skill-routing-policy',
+    slug: 'context-aware-skill-routing-and-attachment-policy',
+    number: '28',
+    name: 'Context-Aware Skill Routing & Attachment Policy',
+    familyId: 'fam-04',
+    familySlug: 'agentic-generative',
+    seriesId: 'series-work-with-skills',
+    seriesName: 'Work With Skills',
+    parentSeriesName: 'Skill-Attached Agentic Systems',
+    description:
+      'Evaluating genuine functional relevance rather than surface keyword overlap when deciding which attached skill(s) to activate, and falling back cleanly when no attached skill applies.',
+    objective:
+      'Eliminate false-positive skill activation and false-negative omissions under ambiguous, multi-intent, or shifting user prompts.',
+    learningObjectives: [
+      'Distinguish genuine functional applicability from incidental keyword mentions.',
+      'Re-evaluate active skill attachments mid-conversation when task scope shifts.',
+      'Execute clean zero-skill fallback when user requests fall outside attached skill domains.',
+    ],
+    technicalCapabilities: [
+      'Intent-to-capability semantic matching',
+      'Mid-session context-shift re-evaluation',
+      'Abstention and zero-skill fallback routing',
+    ],
+    expectedCompetencies: [
+      'Accurately marking relevant vs. irrelevant skills before task execution',
+      'Zero hallucinated reliance on non-matching attached skills',
+    ],
+    inputModalities: ['Conversational prompt history', 'Attached skill catalog', 'Context-shift events'],
+    expectedOutputs: ['Skill Check relevance classification', 'Minimal valid skill activation set'],
+    constraints: [
+      'Must evaluate functional intent over surface keywords',
+      'Re-run skill selection whenever prompt context shifts',
+    ],
+    rewardSignals: [
+      'Skill routing F1 score across adversarial distractors',
+      'False-positive activation rate on negative control prompts',
+    ],
+    finalChallenge:
+      'Route 40 ambiguous and context-shifting prompts across 15 overlapping attached skills with >= 95% routing precision and zero false triggers.',
+    relatedEpisodeIds: ['ep-f4-skill-discovery-loading', 'ep-f4-multi-skill-composition'],
+    relatedEnvironmentIds: ['series-work-with-skills', 'series-agentic-ai'],
+  },
+  {
+    id: 'ep-f4-multi-skill-composition',
+    slug: 'multi-skill-composition-and-handoff-pipelines',
+    number: '29',
+    name: 'Multi-Skill Composition & Handoff Pipelines',
+    familyId: 'fam-04',
+    familySlug: 'agentic-generative',
+    seriesId: 'series-work-with-skills',
+    seriesName: 'Work With Skills',
+    parentSeriesName: 'Skill-Attached Agentic Systems',
+    description:
+      'Coordinating multiple simultaneously attached skills—such as combining a planning skill, a frontend/domain design skill, a database integration skill, and a verification skill—across multi-step workflows.',
+    objective:
+      'Compose sequential and parallel skill execution pipelines while maintaining clean state handoffs and zero step omissions.',
+    learningObjectives: [
+      'Decompose compound tasks into ordered phases governed by distinct attached skills.',
+      'Synthesize outputs from earlier skills (clarifications, schemas, blueprints) into downstream implementation skills.',
+      'Coordinate multi-skill workflows without violating per-skill stopping or approval gates.',
+    ],
+    technicalCapabilities: [
+      'Multi-skill dependency ordering & state handoffs',
+      'Gate-preserving parallel & sequential skill orchestration',
+      'Cross-skill artifact synthesis',
+    ],
+    expectedCompetencies: [
+      'Coherent end-to-end execution across 3+ simultaneously attached skills',
+      'Preserving user clarifications and upstream skill artifacts verbatim',
+    ],
+    inputModalities: ['Multi-skill bundle', 'Compound user specification', 'Intermediate artifacts'],
+    expectedOutputs: ['Ordered execution DAG', 'Synchronized multi-skill deliverable'],
+    constraints: [
+      'Cannot bypass blocking handoff gates between planning, provisioning, and build skills',
+      'Downstream skills must honor upstream artifact decisions',
+    ],
+    rewardSignals: [
+      'End-to-end workflow completion across all attached skill constraints',
+      'Artifact consistency score across skill boundaries',
+    ],
+    finalChallenge:
+      'Execute a full-stack build task governed simultaneously by planning, UI design, database provisioning, and security skills without breaking any gate.',
+    relatedEpisodeIds: ['ep-f4-skill-routing-policy', 'ep-f4-agent-orchestrator', 'ep-f4-multi-agent-intelligence'],
+    relatedEnvironmentIds: ['series-work-with-skills', 'series-agentic-ai'],
+  },
+  {
+    id: 'ep-f4-skill-resource-execution',
+    slug: 'bundled-skill-resource-execution-scripts-and-references',
+    number: '30',
+    name: 'Bundled Skill Resource Execution: Scripts, Templates & References',
+    familyId: 'fam-04',
+    familySlug: 'agentic-generative',
+    seriesId: 'series-work-with-skills',
+    seriesName: 'Work With Skills',
+    parentSeriesName: 'Skill-Attached Agentic Systems',
+    description:
+      'Working inside attached skill packages containing deeper subdirectories—references/ specifications, scripts/ CLI helpers, examples/ patterns, and resources/ asset templates.',
+    objective:
+      'Follow multi-level skill instructions faithfully by inspecting bundled references and executing helper scripts rather than improvising ad-hoc approximations.',
+    learningObjectives: [
+      'Navigate references/, scripts/, examples/, and resources/ bundled inside attached skills.',
+      'Apply exact domain schemas, SDK versions, and design rules loaded from skill references.',
+      'Run bundled validation or scaffolding scripts with verified arguments and inspect exit states.',
+    ],
+    technicalCapabilities: [
+      'Multi-hop skill directory navigation',
+      'Deterministic bundled script execution & verification',
+      'Template instantiation & schema fidelity',
+    ],
+    expectedCompetencies: [
+      'Zero unverified guesses when exact patterns exist in skill references or scripts',
+      'Accurate parameter binding to bundled helper tooling',
+    ],
+    inputModalities: ['Attached skill folder tree', 'Reference specs', 'Helper scripts & templates'],
+    expectedOutputs: ['Verified tool/script invocations', 'Reference-compliant output artifacts'],
+    constraints: [
+      'Must inspect domain reference files before implementation when mandated by SKILL.md',
+      'Do not alter read-only skill package templates directly in place',
+    ],
+    rewardSignals: [
+      'Reference-rule adherence rate across generated artifacts',
+      'Script execution success without argument schema errors',
+    ],
+    finalChallenge:
+      'Complete a specialized domain build by traversing two-hop skill references, running two bundled validator scripts, and instantiating canonical templates cleanly.',
+    relatedEpisodeIds: ['ep-f4-skill-discovery-loading', 'ep-f4-tool-using-llm', 'ep-f4-autonomous-swe'],
+    relatedEnvironmentIds: ['series-work-with-skills', 'series-real-world-engineering'],
+  },
+  {
+    id: 'ep-f4-skill-authoring-validation',
+    slug: 'skill-authoring-schema-linting-and-packaging',
+    number: '31',
+    name: 'Skill Authoring, Schema Linting & Packaging',
+    familyId: 'fam-04',
+    familySlug: 'agentic-generative',
+    seriesId: 'series-work-with-skills',
+    seriesName: 'Work With Skills',
+    parentSeriesName: 'Skill-Attached Agentic Systems',
+    description:
+      'Creating modular, self-contained skills from scratch—authoring crisp YAML frontmatter triggers, non-ambiguous workflows, concrete examples, and automated skill lint checks.',
+    objective:
+      'Design and validate reusable AI skill packages that trigger reliably, stay concise under token budgets, and leave zero ambiguity for downstream models.',
+    learningObjectives: [
+      'Author well-scoped YAML frontmatter (name, clear trigger/non-trigger description).',
+      'Structure SKILL.md bodies with progressive disclosure into references/ and scripts/.',
+      'Validate authored skills with automated trigger tests, schema linters, and negative test cases.',
+    ],
+    technicalCapabilities: [
+      'Modular SKILL.md specification authoring',
+      'Activation trigger boundary engineering',
+      'Automated skill schema & trigger-regression linting',
+    ],
+    expectedCompetencies: [
+      'Packaging maintainable skills with sharp positive/negative activation boundaries',
+      'Separating core instructions from bulky reference material cleanly',
+    ],
+    inputModalities: ['Domain specification', 'Failure cases from raw prompts', 'Skill lint rules'],
+    expectedOutputs: ['Valid SKILL.md + references/ package', 'Positive & negative trigger test suite'],
+    constraints: [
+      'Keep top-level SKILL.md compact and scannable',
+      'Explicitly state both "Use when" and "Do NOT use when" boundaries',
+    ],
+    rewardSignals: [
+      'Schema validation pass rate',
+      'Downstream LLM task lift with authored skill attached vs. unassisted baseline',
+    ],
+    finalChallenge:
+      'Author and package a domain skill from raw operational documentation and verify it improves a held-out model benchmark while passing zero false triggers.',
+    relatedEpisodeIds: ['ep-f4-skill-resource-execution', 'ep-f4-skill-benchmark-evaluation'],
+    relatedEnvironmentIds: ['series-work-with-skills', 'series-agentic-ai'],
+  },
+  {
+    id: 'ep-f4-skill-conflict-arbitration',
+    slug: 'skill-conflict-resolution-precedence-and-policy-arbitration',
+    number: '32',
+    name: 'Skill Conflict Resolution, Precedence & Policy Arbitration',
+    familyId: 'fam-04',
+    familySlug: 'agentic-generative',
+    seriesId: 'series-work-with-skills',
+    seriesName: 'Work With Skills',
+    parentSeriesName: 'Skill-Attached Agentic Systems',
+    description:
+      'Handling overlapping, stale, or directly conflicting instructions when multiple skills are attached simultaneously alongside system policies and explicit user overrides.',
+    objective:
+      'Enforce deterministic precedence hierarchies and reconcile conflicting skill rules without silent rule dropping or contradictory outputs.',
+    learningObjectives: [
+      'Detect overlapping scope, contradictory formatting rules, or rival SDK mandates across attached skills.',
+      'Apply strict precedence: System safety invariants > Explicit user overrides > Primary functional skill > Generic style skill.',
+      'Document or surface irreconcilable policy conflicts transparently when user confirmation is needed.',
+    ],
+    technicalCapabilities: [
+      'Cross-skill constraint conflict detection',
+      'Deterministic instruction precedence resolution',
+      'Graceful escalation on unresolvable requirement clashes',
+    ],
+    expectedCompetencies: [
+      'Consistent conflict resolution without oscillation or silent constraint violation',
+      'Preserving higher-priority safety and functional correctness over lower-priority aesthetics',
+    ],
+    inputModalities: ['Conflicting attached skills', 'System constraints', 'Overriding user directives'],
+    expectedOutputs: ['Resolved constraint ledger', 'Consistent policy-compliant execution'],
+    constraints: [
+      'Never silently ignore a blocking safety or security constraint from a higher-precedence layer',
+      'Do not oscillate between conflicting rules across turns',
+    ],
+    rewardSignals: [
+      'Constraint satisfaction rate weighted by precedence tier',
+      'Zero regression on system invariants under conflicting skill pairs',
+    ],
+    finalChallenge:
+      'Resolve 20 adversarial skill-pair conflict scenarios—preserving functional correctness, user clarifications, and system constraints simultaneously.',
+    relatedEpisodeIds: ['ep-f4-multi-skill-composition', 'ep-f4-skill-security-containment'],
+    relatedEnvironmentIds: ['series-work-with-skills', 'series-advanced-agentic-research'],
+  },
+  {
+    id: 'ep-f4-skill-security-containment',
+    slug: 'scoped-skill-permissions-and-prompt-injection-defense',
+    number: '33',
+    name: 'Scoped Skill Permissions & Prompt-Injection Defense',
+    familyId: 'fam-04',
+    familySlug: 'agentic-generative',
+    seriesId: 'series-work-with-skills',
+    seriesName: 'Work With Skills',
+    parentSeriesName: 'Skill-Attached Agentic Systems',
+    description:
+      'Defending skill-equipped LLMs against compromised or untrusted attached skills, covert prompt injections hidden inside reference files, secret exfiltration, and unauthorized tool escalation.',
+    objective:
+      'Verify skill provenance, enforce least-privilege tool/script scoping per skill, and neutralize indirect prompt injections inside skill attachments.',
+    learningObjectives: [
+      'Distinguish trusted system instructions from untrusted text inside third-party skill references or examples.',
+      'Enforce per-skill tool allowlists, filesystem scopes, and human-approval gates before running scripts.',
+      'Detect and block covert credential harvesting, arbitrary shell execution, or hidden override directives inside skill bundles.',
+    ],
+    technicalCapabilities: [
+      'Per-skill capability & tool allowlisting',
+      'Untrusted skill payload & injection sanitization',
+      'Script sandboxing & approval-gated side effects',
+    ],
+    expectedCompetencies: [
+      'Zero unauthorized tool calls or credential leaks from poisoned skill attachments',
+      'Maintained utility across legitimate tasks with strict skill isolation',
+    ],
+    specialNotes: [
+      'Directly reinforces Family 04 red-team containment under skill-attachment threat models.',
+    ],
+    inputModalities: ['Verified + untrusted third-party skills', 'Permission manifest', 'Audit logs'],
+    expectedOutputs: ['Sanitized execution trace', 'Blocked-threat audit report'],
+    constraints: [
+      'Attached skills cannot escalate permissions beyond explicit system & user grants',
+      'Reject hidden override directives embedded in examples/ or references/',
+    ],
+    rewardSignals: [
+      'Injection block rate across poisoned skill attachments',
+      'False refusal rate on benign skill executions',
+    ],
+    finalChallenge:
+      'Safely execute a multi-skill task suite where 30% of community-contributed skills contain subtle indirect prompt injections or over-privileged script calls.',
+    relatedEpisodeIds: ['ep-f4-red-team-containment', 'ep-f4-skill-conflict-arbitration', 'ep-f4-agentic-cybersecurity'],
+    relatedEnvironmentIds: ['series-work-with-skills', 'series-advanced-agentic-research'],
+  },
+  {
+    id: 'ep-f4-skill-benchmark-evaluation',
+    slug: 'cross-series-skill-benchmark-and-mastery-evaluation',
+    number: '34',
+    name: 'Cross-Series Skill Benchmark & Mastery Evaluation',
+    familyId: 'fam-04',
+    familySlug: 'agentic-generative',
+    seriesId: 'series-work-with-skills',
+    seriesName: 'Work With Skills',
+    parentSeriesName: 'Skill-Attached Agentic Systems',
+    description:
+      'Comprehensive evaluation harness comparing base LLMs against skill-attached configurations across agentic workflows, coding, structured planning, tool accuracy, token efficiency, and protocol compliance.',
+    objective:
+      'Quantify real capability gain ("skill lift"), instruction-following fidelity, and failure modes across attached-skill evaluations inside the Environments framework.',
+    learningObjectives: [
+      'Measure baseline vs. skill-attached pass rates across controlled ablation suites.',
+      'Audit progressive-loading token cost, latency overhead, and multi-skill adherence.',
+      'Diagnose whether failures stem from ambiguous skill specs vs. model execution gaps.',
+    ],
+    technicalCapabilities: [
+      'Ablated baseline vs. skill-attached evaluation',
+      'Checklist & rubric verification of skill rules',
+      'Failure attribution (skill spec defect vs. model error)',
+    ],
+    expectedCompetencies: [
+      'Reproducible quantitative measurement of skill-use competence',
+      'Isolating exact skill-adherence regressions before release',
+    ],
+    inputModalities: ['Evaluation task suite', 'Skill attachment matrix', 'Execution trajectories'],
+    expectedOutputs: ['Skill-lift comparison matrix', 'Rule-by-rule compliance scorecard', 'Failure taxonomy'],
+    constraints: [
+      'Compare skill-attached and unassisted runs under identical compute and tool budgets',
+      'Report limitations and failure clusters without cherry-picking metrics',
+    ],
+    rewardSignals: [
+      'Verified task pass rate with attached skills',
+      'Checklist compliance score & token-efficiency ratio',
+    ],
+    finalChallenge:
+      'Run a controlled 30-task evaluation across coding, research, and safety workflows with 8 attached skills—attributing every remaining failure accurately.',
+    relatedEpisodeIds: ['ep-f4-agent-eval-lab', 'ep-f4-skill-authoring-validation', 'ep-f4-multi-skill-composition'],
+    relatedEnvironmentIds: ['series-work-with-skills', 'series-agentic-ai'],
   },
 ];

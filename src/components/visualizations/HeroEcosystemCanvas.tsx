@@ -84,9 +84,25 @@ export function HeroEcosystemCanvas() {
     window.addEventListener('resize', resize);
 
     let tick = 0;
+    const pointer = { x: -9999, y: -9999, active: false };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      if (px >= 0 && px <= rect.width && py >= 0 && py <= rect.height) {
+        pointer.x = px;
+        pointer.y = py;
+        pointer.active = true;
+      } else {
+        pointer.active = false;
+      }
+    };
+
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
     const draw = () => {
-      tick += 0.008;
+      tick += 0.009;
       ctx.clearRect(0, 0, width, height);
 
       // Update positions gently
@@ -94,6 +110,17 @@ export function HeroEcosystemCanvas() {
         for (const n of nodes) {
           n.x += n.vx;
           n.y += n.vy;
+
+          // Subtle friendly curiosity drift toward active pointer
+          if (pointer.active) {
+            const pdx = pointer.x - n.x;
+            const pdy = pointer.y - n.y;
+            const pdist = Math.hypot(pdx, pdy);
+            if (pdist > 28 && pdist < 220) {
+              n.x += (pdx / pdist) * 0.16;
+              n.y += (pdy / pdist) * 0.16;
+            }
+          }
 
           const minX = n.primary ? width * 0.28 : 20;
           const maxX = width - 24;
@@ -118,13 +145,13 @@ export function HeroEcosystemCanvas() {
           const dist = Math.hypot(dx, dy);
 
           if (dist < maxDist) {
-            const alpha = (1 - dist / maxDist) * (a.primary || b.primary ? 0.24 : 0.1);
+            const alpha = (1 - dist / maxDist) * (a.primary || b.primary ? 0.26 : 0.11);
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
             ctx.strokeStyle =
               a.primary && b.primary
-                ? `rgba(59, 130, 246, ${alpha * 1.4})`
+                ? `rgba(59, 130, 246, ${alpha * 1.45})`
                 : `rgba(148, 163, 184, ${alpha})`;
             ctx.lineWidth = a.primary && b.primary ? 1 : 0.7;
             ctx.stroke();
@@ -136,29 +163,61 @@ export function HeroEcosystemCanvas() {
               const py = a.y + dy * t;
               ctx.beginPath();
               ctx.arc(px, py, 1.5, 0, Math.PI * 2);
-              ctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
+              ctx.fillStyle = 'rgba(56, 189, 248, 0.78)';
               ctx.fill();
             }
           }
         }
       }
 
+      // Cursor proximity field & signal tethers
+      if (pointer.active) {
+        const glow = ctx.createRadialGradient(pointer.x, pointer.y, 4, pointer.x, pointer.y, 170);
+        glow.addColorStop(0, 'rgba(56, 189, 248, 0.12)');
+        glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 170, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (const n of nodes) {
+          const pdist = Math.hypot(pointer.x - n.x, pointer.y - n.y);
+          if (pdist < 175) {
+            const intensity = (1 - pdist / 175) * 0.45;
+            ctx.beginPath();
+            ctx.moveTo(pointer.x, pointer.y);
+            ctx.lineTo(n.x, n.y);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${intensity})`;
+            ctx.lineWidth = 0.85;
+            ctx.stroke();
+          }
+        }
+      }
+
       // Draw nodes and primary labels
       for (const n of nodes) {
+        const nearPointer =
+          pointer.active && Math.hypot(pointer.x - n.x, pointer.y - n.y) < 160;
+
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
-        ctx.fillStyle = n.primary ? '#38BDF8' : 'rgba(148, 163, 184, 0.45)';
+        ctx.arc(n.x, n.y, nearPointer ? n.radius + 1.2 : n.radius, 0, Math.PI * 2);
+        ctx.fillStyle =
+          n.primary || nearPointer ? '#38BDF8' : 'rgba(148, 163, 184, 0.45)';
         ctx.fill();
 
         if (n.primary && n.label) {
           ctx.beginPath();
-          ctx.arc(n.x, n.y, n.radius + 5, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(59, 130, 246, 0.25)';
-          ctx.lineWidth = 1;
+          ctx.arc(n.x, n.y, n.radius + (nearPointer ? 8 : 5), 0, Math.PI * 2);
+          ctx.strokeStyle = nearPointer
+            ? 'rgba(56, 189, 248, 0.65)'
+            : 'rgba(59, 130, 246, 0.25)';
+          ctx.lineWidth = nearPointer ? 1.3 : 1;
           ctx.stroke();
 
           ctx.font = '500 11px "IBM Plex Mono", monospace';
-          ctx.fillStyle = 'rgba(203, 213, 225, 0.72)';
+          ctx.fillStyle = nearPointer
+            ? 'rgba(248, 250, 252, 0.96)'
+            : 'rgba(203, 213, 225, 0.74)';
           ctx.fillText(n.label, n.x + 10, n.y + 3);
         }
       }
@@ -173,6 +232,7 @@ export function HeroEcosystemCanvas() {
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('mousemove', handleMouseMove);
     };
   }, []);
 
@@ -180,7 +240,7 @@ export function HeroEcosystemCanvas() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full opacity-75"
+      className="pointer-events-none absolute inset-0 h-full w-full opacity-80"
     />
   );
 }

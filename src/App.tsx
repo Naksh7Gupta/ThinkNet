@@ -15,6 +15,12 @@ import { AgenticAIPage } from './pages/AgenticAI/AgenticAIPage';
 import { LIIOPage } from './pages/LIIO/LIIOPage';
 import { AboutPage } from './pages/About/AboutPage';
 import { DataGeneratorPage } from './pages/DataGenerator/DataGeneratorPage';
+import { DomainsTaxonomyPage } from './pages/Domains/DomainsTaxonomyPage';
+import { WorkspacesPage } from './pages/Workspaces/WorkspacesPage';
+import { CompanySolutionsPage } from './pages/Solutions/CompanySolutionsPage';
+import { SafetyTrustPage } from './pages/Safety/SafetyTrustPage';
+import { ResearchSeriesDetailPage } from './pages/ResearchSeries/ResearchSeriesDetailPage';
+import { ResearchSeriesEpisodePage } from './pages/ResearchSeries/ResearchSeriesEpisodePage';
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -62,17 +68,35 @@ function AppShell() {
           <Route path="/research/evaluation" element={<ResearchHubPage section="evaluation" />} />
           <Route path="/research/roadmap" element={<ResearchHubPage section="roadmap" />} />
 
-          {/* Environments */}
-          <Route path="/environments" element={<EnvironmentsOverviewPage />} />
+          {/* Merged Series, Episodes & Environments */}
+          <Route path="/environments" element={<EnvironmentsOverviewPage defaultView="all" />} />
           <Route path="/environments/:familySlug" element={<FamilyDetailPage />} />
 
           {/* Episodes & Universal Episode Engine */}
           <Route path="/episodes" element={<EpisodesDirectoryPage />} />
           <Route path="/episodes/:episodeSlug" element={<EpisodeDetailPage />} />
 
+          {/* ThinkNet Research Series (MYTHOR, COMPANIONVERSE, ZERO2SYSTEM, SCALEFORGE, SILICONFORGE) */}
+          <Route path="/series" element={<EnvironmentsOverviewPage defaultView="research-series" />} />
+          <Route path="/series/:seriesSlug" element={<ResearchSeriesDetailPage />} />
+          <Route path="/series/:seriesSlug/:episodeSlug" element={<ResearchSeriesEpisodePage />} />
+
           {/* Infrastructure */}
           <Route path="/infrastructure" element={<InfrastructureOverviewPage />} />
           <Route path="/infrastructure/:divisionSlug" element={<DivisionDetailPage />} />
+
+          {/* Taxonomy, Common Foundation & 12 Strategic Divisions */}
+          <Route path="/domains" element={<DomainsTaxonomyPage />} />
+          <Route path="/architecture" element={<DomainsTaxonomyPage />} />
+
+          {/* Professional Workspaces */}
+          <Route path="/workspaces" element={<WorkspacesPage />} />
+
+          {/* Company-Specific & Niche Industry AI Solutions */}
+          <Route path="/solutions" element={<CompanySolutionsPage />} />
+
+          {/* AI Safety, Alignment, Security & Trust Series */}
+          <Route path="/safety" element={<SafetyTrustPage />} />
 
           {/* Synthetic Data Generator */}
           <Route path="/data-generator" element={<DataGeneratorPage />} />
